@@ -1,4 +1,4 @@
-import { api, sb, DOCTORS, ALL_DOCTORS, loadDoctors, algiersNow, fmtDate, esc, badge, refreshIcons, toast } from './util.js';
+import { api, sb, DOCTORS, ALL_DOCTORS, loadDoctors, doctorById, algiersNow, fmtDate, esc, badge, refreshIcons, toast } from './util.js';
 import { ROLES, registerUser, loginUser, currentUser, logoutUser, fetchUsers, deleteUser, validPhone, normPhone, myRefs, removeMyRef } from './auth.js';
 
 const SETTINGS_KEY = 'echifa_settings';
@@ -135,13 +135,19 @@ export function mountAdmin(el) {
 async function loadAdmin(el, u) {
   let users = [];
   try { users = await fetchUsers(); } catch (e) { toast('تعذّر تحميل المستخدمين', 'err'); }
-  let todayCount = 0, pendingCount = 0;
-  try {
-    const rows = await sb('bookings?date=eq.' + algiersNow().date + '&select=status');
-    todayCount = rows.length;
-    pendingCount = rows.filter((r) => r.status === 'pending').length;
-  } catch (e) {}
+  let bk = [];
+  try { bk = await sb('bookings?select=data,doctor,status,date,time&order=date.desc,time.desc&limit=400'); } catch (e) {}
   if (!el.isConnected) return;
+  const today = algiersNow().date;
+  const totalBk = bk.length;
+  const todayBk = bk.filter((r) => r.date === today);
+  const pendingAll = bk.filter((r) => r.status === 'pending').length;
+  const confirmedToday = todayBk.filter((r) => ['confirmed', 'arrived', 'completed'].includes(r.status)).length;
+  const byDoctor = ALL_DOCTORS.map((d) => ({ d, n: bk.filter((r) => r.doctor === d.id && r.status !== 'rejected').length })).sort((a, b) => b.n - a.n);
+  const maxDoc = Math.max(1, ...byDoctor.map((x) => x.n));
+  const STATUS_LBL = { pending: 'بانتظار التأكيد', confirmed: 'مؤكد', arrived: 'وصل', completed: 'مكتمل', waiting: 'قائمة الانتظار', rejected: 'مرفوض', cancelled: 'ملغي' };
+  const statusCounts = Object.keys(STATUS_LBL).map((k) => ({ k, n: bk.filter((r) => r.status === k).length })).filter((x) => x.n > 0);
+  const recent = bk.slice(0, 8);
   const byRole = (r) => users.filter((x) => x.role === r).length;
   const s = clinicSettings();
   const openH = s.open || '08:00', closeH = s.close || '17:00';
@@ -151,12 +157,37 @@ async function loadAdmin(el, u) {
       <p class="text-sm text-slate-500 mt-0.5">${esc(u.name)} — إدارة الأطباء والمستخدمين وإعدادات العيادة</p></div>
       <button id="adm-logout" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-rose-600 border border-slate-200 rounded-lg px-3 py-2 bg-white"><i data-lucide="log-out" class="w-4 h-4"></i> خروج</button>
     </div>
-    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-      ${[['users', 'كل المستخدمين', users.length, 'text-brand-700 bg-brand-50'], ['user', 'المرضى', byRole('patient'), 'text-sky-600 bg-sky-50'], ['stethoscope', 'الأطباء', ALL_DOCTORS.length, 'text-violet-600 bg-violet-50'], ['concierge-bell', 'طاقم الاستقبال', byRole('reception'), 'text-amber-600 bg-amber-50'], ['calendar-check', 'حجوزات اليوم', todayCount, 'text-emerald-600 bg-emerald-50'], ['hourglass', 'بانتظار التأكيد', pendingCount, 'text-rose-600 bg-rose-50']].map(([icon, label, n, c]) => `
+    <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
+      ${[['calendar-check', 'كل الحجوزات', totalBk, 'text-brand-700 bg-brand-50'], ['calendar-days', 'حجوزات اليوم', todayBk.length, 'text-sky-600 bg-sky-50'], ['hourglass', 'بانتظار التأكيد', pendingAll, 'text-rose-600 bg-rose-50'], ['badge-check', 'مؤكدة اليوم', confirmedToday, 'text-emerald-600 bg-emerald-50'], ['users', 'المستخدمون', users.length, 'text-amber-600 bg-amber-50'], ['stethoscope', 'الأطباء', ALL_DOCTORS.length, 'text-violet-600 bg-violet-50']].map(([icon, label, n, c]) => `
       <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3"><span class="w-11 h-11 rounded-xl flex items-center justify-center ${c}"><i data-lucide="${icon}" class="w-5 h-5"></i></span>
       <div><div class="text-2xl font-extrabold leading-none">${n}</div><div class="text-xs font-semibold text-slate-500 mt-1">${label}</div></div></div>`).join('')}
     </div>
-    <div class="grid lg:grid-cols-2 gap-5 items-start">
+    <div class="flex gap-2 mb-5 flex-wrap">
+      ${[['overview', 'layout-dashboard', 'نظرة عامة'], ['doctors', 'stethoscope', 'الأطباء'], ['users', 'users', 'المستخدمون']].map(([k, icon, label], i) => `
+      <button data-atab="${k}" class="inline-flex items-center gap-2 font-bold text-sm rounded-xl px-4 py-2.5 border transition-colors ${i === 0 ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200 hover:border-brand-600'}"><i data-lucide="${icon}" class="w-4 h-4"></i> ${label}</button>`).join('')}
+    </div>
+    <div id="atab-overview">
+      <div class="grid lg:grid-cols-2 gap-5 items-start mb-5">
+        <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="chart-column" class="w-5 h-5 text-brand-700"></i> الحجوزات حسب الطبيب</h2></div>
+          <div class="p-5 space-y-3.5">${byDoctor.map(({ d, n }) => `
+            <div><div class="flex items-center justify-between text-sm mb-1"><span class="font-bold">${esc(d.name)}</span><span class="text-slate-500 font-bold">${n} حجز</span></div>
+            <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-brand-600 rounded-full" style="width:${Math.round((n / maxDoc) * 100)}%"></div></div></div>`).join('') || '<p class="text-sm text-slate-500">لا حجوزات بعد.</p>'}</div>
+        </section>
+        <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="pie-chart" class="w-5 h-5 text-brand-700"></i> حالة الحجوزات</h2></div>
+          <div class="p-5 flex flex-wrap gap-2">${statusCounts.map(({ k, n }) => `<span class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-full px-3.5 py-1.5 text-sm font-bold">${STATUS_LBL[k]} <span class="text-brand-700">${n}</span></span>`).join('') || '<p class="text-sm text-slate-500">لا حجوزات بعد.</p>'}</div>
+          <div class="px-5 pb-5 text-xs text-slate-500 leading-relaxed">المرضى المسجلون: ${byRole('patient')} · طاقم الاستقبال: ${byRole('reception')} · حسابات الأطباء: ${byRole('doctor')}</div>
+        </section>
+      </div>
+      <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="history" class="w-5 h-5 text-brand-700"></i> أحدث الحجوزات</h2></div>
+        ${recent.length ? `<div class="overflow-x-auto"><table class="w-full text-sm min-w-[560px]"><thead><tr class="text-slate-500 text-xs border-b border-slate-100"><th class="text-right font-bold px-5 py-3">المريض</th><th class="text-right font-bold px-3 py-3">الطبيب</th><th class="text-right font-bold px-3 py-3">التاريخ</th><th class="text-right font-bold px-3 py-3">الوقت</th><th class="text-right font-bold px-5 py-3">الحالة</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">${recent.map((r) => `<tr><td class="px-5 py-3 font-bold">${esc(r.data.name || '')}</td><td class="px-3 py-3">${esc(doctorById(r.doctor).name)}</td><td class="px-3 py-3" dir="ltr" style="text-align:right">${fmtDate(r.date)}</td><td class="px-3 py-3 font-bold" dir="ltr" style="text-align:right">${r.time}</td><td class="px-5 py-3">${badge(r.status)}</td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="p-8 text-center text-slate-500 text-sm">لا توجد حجوزات بعد — ستظهر هنا فور وصول أول حجز.</div>'}
+      </section>
+    </div>
+    <div id="atab-doctors" class="hidden">
       <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="stethoscope" class="w-5 h-5 text-brand-700"></i> الأطباء — إضافة وتعديل من هنا</h2></div>
         <ul class="divide-y divide-slate-100">${ALL_DOCTORS.map((d) => `<li class="px-5 py-3.5 flex items-center gap-3 ${d.active === false ? 'opacity-55' : ''}">
@@ -185,6 +216,8 @@ async function loadAdmin(el, u) {
         </div>
         <p class="px-5 pb-4 text-xs text-slate-500">أيام العمل: السبت – الخميس، الجمعة مغلق. الطبيب الموقوف لا يظهر في الحجز، وحجوزاته السابقة تبقى محفوظة.</p>
       </section>
+    </div>
+    <div id="atab-users" class="hidden">
       <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 text-brand-700"></i> المستخدمون</h2></div>
         <div id="adm-users">${users.length ? `<ul class="divide-y divide-slate-100">${users.map((x) => `<li class="px-5 py-3 flex items-center gap-3">
@@ -196,6 +229,14 @@ async function loadAdmin(el, u) {
       </section>
     </div>`;
   refreshIcons();
+  el.querySelectorAll('[data-atab]').forEach((b) => (b.onclick = () => {
+    ['overview', 'doctors', 'users'].forEach((k) => el.querySelector('#atab-' + k).classList.toggle('hidden', k !== b.dataset.atab));
+    el.querySelectorAll('[data-atab]').forEach((x) => {
+      const on = x === b;
+      x.className = `inline-flex items-center gap-2 font-bold text-sm rounded-xl px-4 py-2.5 border transition-colors ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200 hover:border-brand-600'}`;
+    });
+    refreshIcons();
+  }));
   el.querySelector('#adm-logout').onclick = () => { logoutUser(); toast('تم تسجيل الخروج', 'ok'); location.hash = '#/'; };
   el.querySelector('#adm-save-hours').onclick = () => {
     const st = clinicSettings();
