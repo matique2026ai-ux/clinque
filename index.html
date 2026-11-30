@@ -1,54 +1,26 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script>
-window.onerror=function(msg,src,line,col,err){window.parent.postMessage({type:'app-error',message:msg,source:src,lineno:line,colno:col,stack:err&&err.stack||''},'*');};
-window.onunhandledrejection=function(e){window.parent.postMessage({type:'app-error',message:'Unhandled promise rejection: '+(e.reason&&e.reason.message||e.reason||'unknown'),stack:e.reason&&e.reason.stack||''},'*');};
-window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&t.tagName==='SCRIPT'){var u=t.src||'';window.parent.postMessage({type:'app-error',message:'Failed to load script'+(u?': '+u:' (inline module)'),source:u},'*');}},true);
-(function(){var _f=window.fetch;window.fetch=function(){var a=arguments,u=typeof a[0]==='string'?a[0]:(a[0]&&a[0].url)||'';var p=_f.apply(this,a);p.then(function(r){if(r.status===500){r.clone().text().then(function(b){window.parent.postMessage({type:'fetch-error',url:u,status:500,body:b},'*');}).catch(function(){window.parent.postMessage({type:'fetch-error',url:u,status:500,body:''},'*');});}}).catch(function(e){window.parent.postMessage({type:'fetch-error',url:u,status:0,body:e.message||'fetch failed'},'*');});return p;};})();
-</script>
-<script src="https://builder.puter.com/runtime.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>عيادة الشفاء — سطيف | حجز المواعيد</title>
-<meta name="description" content="عيادة الشفاء بسطيف: احجز موعدك مع أحد أطبائنا الستة بسهولة. من السبت إلى الخميس، 08:00 – 17:00.">
+<meta name="description" content="عيادة الشفاء بسطيف: احجز موعدك مع أحد أطبائنا الستة بسهولة. من السبت إلى الخميس، 08:00 – 17:00. منصة حجز مواعيد العيادات لكل ولايات الجزائر.">
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif'] }, colors: { brand: { 50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a' } } } } };
-</script>
-<style>
-  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-  body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #0f172a; }
-  input, select, button, textarea { font-family: inherit; }
-  .slide { opacity: 0; transition: opacity 1s ease; }
-  .slide.active { opacity: 1; }
-  .field { width: 100%; border: 1px solid #cbd5e1; background: #fff; border-radius: 0.75rem; padding: 0.7rem 0.9rem; font-size: 0.95rem; outline: none; transition: border-color .15s; }
-  .field:focus { border-color: #0f766e; outline: 2px solid #99f6e4; }
-  .chip-on { background: #0f766e; color: #fff; border-color: #0f766e; }
-  .slot:disabled { background: #f1f5f9; color: #cbd5e1; text-decoration: line-through; cursor: not-allowed; border-color: #e2e8f0; }
-  @keyframes eq { 0%,100% { height: 4px } 50% { height: 14px } }
-  .eq span { display: block; width: 3px; background: currentColor; border-radius: 2px; animation: eq 0.9s ease-in-out infinite; }
-  .eq span:nth-child(2) { animation-delay: .2s } .eq span:nth-child(3) { animation-delay: .4s }
-  input[type=range] { accent-color: #0f766e; }
-  .no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
-</style>
-    <!-- puter-pwa: generated, do not edit -->
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="عيادة الشفاء">
-    <!-- /puter-pwa -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="عيادة الشفاء">
 </head>
 <body class="min-h-screen">
 
-<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+<header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
   <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
     <a href="#/" class="flex items-center gap-2.5 shrink-0">
       <img src="icon.svg" alt="" class="w-9 h-9 rounded-xl">
@@ -67,34 +39,43 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif
       <a id="nav-staff-home" href="#/" class="hidden items-center gap-1.5 text-sm font-semibold text-slate-600 px-3 py-2 rounded-lg hover:bg-slate-100"><i data-lucide="arrow-right" class="w-4 h-4"></i> الرئيسية</a>
       <a id="nav-auth" href="#/auth" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 px-3 py-2 rounded-lg hover:bg-slate-100"><i data-lucide="log-in" class="w-4 h-4"></i> دخول</a>
       <a id="nav-account" href="#/account" class="hidden items-center gap-1.5 text-sm font-bold text-brand-700 px-3 py-2 rounded-lg hover:bg-brand-50"><i data-lucide="user" class="w-4 h-4"></i> حسابي</a>
-      <a href="#/" data-scroll="booking" class="inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors"><i data-lucide="calendar-plus" class="w-4 h-4"></i> احجز الآن</a>
+      <a href="#/" data-scroll="booking" class="btn-shine inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors"><i data-lucide="calendar-plus" class="w-4 h-4"></i> احجز الآن</a>
     </div>
   </div>
 </header>
 
 <!-- ================= الصفحة الرئيسية ================= -->
 <div id="view-home">
-  <section class="relative h-[540px] sm:h-[600px] overflow-hidden bg-brand-900" aria-label="صور العيادة">
-    <div id="slides">
+  <section class="relative min-h-[92svh] flex flex-col overflow-hidden bg-brand-900" aria-label="صور العيادة">
+    <div id="slides" class="absolute inset-0">
       <img class="slide active absolute inset-0 w-full h-full object-cover" src="assets/reception.png" alt="مكتب الاستقبال في العيادة" data-label="الاستقبال">
       <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/exam.png" alt="غرفة الفحص" data-label="غرفة الفحص">
       <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/doctor.png" alt="طبيب مع مريض" data-label="الطبيب والمريض">
       <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/waiting.png" alt="قاعة الانتظار" data-label="قاعة الانتظار">
     </div>
-    <div class="absolute inset-0 bg-slate-900/55"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-brand-900/80 via-brand-900/45 to-brand-900/85"></div>
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
 
-    <div class="relative h-full max-w-6xl mx-auto px-4 flex flex-col items-center justify-center text-center text-white">
-      <span class="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 rounded-full px-3.5 py-1 text-xs sm:text-sm font-semibold mb-5"><i data-lucide="map-pin" class="w-4 h-4"></i> سطيف، الجزائر</span>
-      <h1 class="text-4xl sm:text-6xl font-extrabold leading-tight">عيادة الشفاء — سطيف</h1>
-      <p class="mt-4 max-w-xl text-white/90 text-base sm:text-lg font-medium">رعاية طبية متكاملة بأيدي نخبة من الأطباء، وحجز موعدك في دقائق دون عناء الانتظار.</p>
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <a href="#/reception" class="inline-flex items-center gap-2 bg-white text-brand-800 hover:bg-brand-50 font-bold px-7 py-3.5 rounded-xl transition-colors"><i data-lucide="concierge-bell" class="w-5 h-5"></i> الاستقبال</a>
-        <a href="#/doctor" class="inline-flex items-center gap-2 bg-transparent border-2 border-white text-white hover:bg-white/15 font-bold px-7 py-3 rounded-xl transition-colors"><i data-lucide="stethoscope" class="w-5 h-5"></i> الطبيب</a>
+    <div class="relative flex-1 w-full max-w-6xl mx-auto px-4 flex flex-col items-center justify-center text-center text-white py-16">
+      <span class="rv inline-flex items-center gap-1.5 glass rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold mb-6"><i data-lucide="map-pin" class="w-4 h-4"></i> سطيف، الجزائر — منصة مواعيد لكل ولايات الوطن</span>
+      <h1 class="rv rv-d1 text-[42px] leading-[1.15] sm:text-6xl lg:text-7xl font-black">عيادة الشفاء<br><span class="grad-text">صحّتك تبدأ بموعد</span></h1>
+      <p class="rv rv-d2 mt-5 max-w-xl text-white/90 text-base sm:text-lg font-medium leading-relaxed">رعاية طبية متكاملة بأيدي نخبة من الأطباء، واحجز موعدك في دقائق — دون طوابير، دون عناء انتظار.</p>
+      <div class="rv rv-d3 mt-9 flex flex-wrap items-center justify-center gap-3">
+        <a href="#/" data-scroll="booking" class="btn-shine inline-flex items-center gap-2 bg-white text-brand-800 hover:bg-brand-50 font-extrabold px-8 py-4 rounded-2xl transition-colors text-base"><i data-lucide="calendar-plus" class="w-5 h-5"></i> احجز موعدك الآن</a>
+        <a href="#/reception" class="glass inline-flex items-center gap-2 text-white hover:bg-white/20 font-bold px-6 py-4 rounded-2xl transition-colors"><i data-lucide="concierge-bell" class="w-5 h-5"></i> الاستقبال</a>
+        <a href="#/doctor" class="glass inline-flex items-center gap-2 text-white hover:bg-white/20 font-bold px-6 py-4 rounded-2xl transition-colors"><i data-lucide="stethoscope" class="w-5 h-5"></i> الطبيب</a>
       </div>
-      <a href="#/" data-scroll="booking" class="mt-5 text-sm font-semibold text-white/90 underline underline-offset-4 decoration-white/50 hover:text-white">أنت مريض؟ احجز موعدك الآن ↓</a>
+      <div class="rv rv-d4 mt-11 glass rounded-3xl px-6 sm:px-9 py-5 grid grid-cols-2 sm:grid-cols-4 gap-x-10 gap-y-4">
+        <div><div class="text-3xl font-black"><span data-count="6">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5">أطباء مختصون</div></div>
+        <div><div class="text-3xl font-black"><span data-count="4">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5">خطوات للحجز</div></div>
+        <div><div class="text-3xl font-black"><span data-count="6">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5">أيام عمل أسبوعيًا</div></div>
+        <div><div class="text-3xl font-black"><span data-count="58">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5">ولاية تصلها المنصة</div></div>
+      </div>
+      <div class="scroll-hint mt-10 text-white/85"><i data-lucide="chevrons-down" class="w-6 h-6"></i></div>
     </div>
 
-    <div class="absolute bottom-0 inset-x-0 pb-5">
+    <div class="relative pb-5">
       <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
         <div class="flex items-center gap-2 text-white/90 text-sm font-semibold"><i data-lucide="image" class="w-4 h-4"></i><span id="slide-label">الاستقبال</span></div>
         <div class="flex items-center gap-2" id="dots"></div>
@@ -107,52 +88,55 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif
   </section>
 
   <!-- الحجز -->
-  <section id="booking" class="max-w-6xl mx-auto px-4 py-14">
-    <div class="text-center mb-9">
-      <div class="text-brand-700 font-bold text-sm mb-1">حجز المواعيد</div>
-      <h2 class="text-2xl sm:text-3xl font-extrabold">احجز موعدك في أربع خطوات</h2>
-      <p class="text-slate-500 mt-2">اختر الطبيب والوقت المناسب، وسنؤكد لك الحجز من الاستقبال.</p>
-    </div>
-    <div id="booking-root"></div>
+  <section id="booking" class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-brand-50 via-[#f6faf9] to-white pointer-events-none"></div>
+    <div class="relative max-w-6xl mx-auto px-4 py-16">
+      <div class="text-center mb-10 rv">
+        <div class="text-brand-700 font-bold text-sm mb-1">حجز المواعيد</div>
+        <h2 class="text-3xl sm:text-4xl font-black">احجز موعدك في <span class="text-brand-700">أربع خطوات</span></h2>
+        <p class="text-slate-500 mt-2.5">اختر الطبيب والوقت المناسب، وسنؤكد لك الحجز من الاستقبال.</p>
+      </div>
+      <div id="booking-root" class="rv"></div>
 
-    <!-- تتبع الحجز -->
-    <div class="mt-10 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
-      <div class="flex items-center gap-2 font-extrabold mb-1"><i data-lucide="search" class="w-5 h-5 text-brand-700"></i> تتبّع حجزك</div>
-      <p class="text-sm text-slate-500 mb-4">أدخل رقم المرجع ورقم هاتفك لمعرفة حالة موعدك.</p>
-      <form id="lookup-form" class="grid sm:grid-cols-[1fr_1fr_auto] gap-3">
-        <input id="lk-ref" class="field" dir="ltr" placeholder="CE-XXXXXX" autocomplete="off" aria-label="رقم المرجع" style="text-align:right">
-        <input id="lk-phone" class="field" dir="ltr" inputmode="tel" placeholder="رقم الهاتف" aria-label="رقم الهاتف" style="text-align:right">
-        <button class="bg-slate-900 hover:bg-slate-700 text-white font-bold rounded-xl px-6 py-3 transition-colors">بحث</button>
-      </form>
-      <div id="lookup-result" class="mt-4"></div>
+      <!-- تتبع الحجز -->
+      <div class="rv mt-10 bg-white/90 backdrop-blur border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-[0_18px_40px_-24px_rgba(15,118,110,0.35)]">
+        <div class="flex items-center gap-2 font-extrabold mb-1"><i data-lucide="search" class="w-5 h-5 text-brand-700"></i> تتبّع حجزك</div>
+        <p class="text-sm text-slate-500 mb-4">أدخل رقم المرجع ورقم هاتفك لمعرفة حالة موعدك.</p>
+        <form id="lookup-form" class="grid sm:grid-cols-[1fr_1fr_auto] gap-3">
+          <input id="lk-ref" class="field" dir="ltr" placeholder="CE-XXXXXX" autocomplete="off" aria-label="رقم المرجع" style="text-align:right">
+          <input id="lk-phone" class="field" dir="ltr" inputmode="tel" placeholder="رقم الهاتف" aria-label="رقم الهاتف" style="text-align:right">
+          <button class="bg-slate-900 hover:bg-slate-700 text-white font-bold rounded-xl px-6 py-3 transition-colors">بحث</button>
+        </form>
+        <div id="lookup-result" class="mt-4"></div>
+      </div>
     </div>
   </section>
 
   <!-- الخدمات -->
   <section id="services" class="bg-white border-y border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 py-14">
-      <div class="text-center mb-9">
+    <div class="max-w-6xl mx-auto px-4 py-16">
+      <div class="text-center mb-10 rv">
         <div class="text-brand-700 font-bold text-sm mb-1">خدماتنا</div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold">خدمات طبية شاملة تحت سقف واحد</h2>
+        <h2 class="text-3xl sm:text-4xl font-black">خدمات طبية شاملة تحت سقف واحد</h2>
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="border border-slate-200 rounded-2xl p-5 hover:border-brand-500 transition-colors">
-          <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4"><i data-lucide="stethoscope" class="w-6 h-6"></i></div>
+        <div class="rv lift border border-slate-200 rounded-3xl p-6">
+          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="stethoscope" class="w-6 h-6"></i></div>
           <h3 class="font-extrabold mb-1">فحص عام</h3>
           <p class="text-sm text-slate-500 leading-relaxed">كشف شامل وتقييم للحالة الصحية مع توجيه طبي واضح ووصفة مناسبة.</p>
         </div>
-        <div class="border border-slate-200 rounded-2xl p-5 hover:border-brand-500 transition-colors">
-          <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4"><i data-lucide="heart-pulse" class="w-6 h-6"></i></div>
+        <div class="rv rv-d1 lift border border-slate-200 rounded-3xl p-6">
+          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="heart-pulse" class="w-6 h-6"></i></div>
           <h3 class="font-extrabold mb-1">متابعة الأمراض المزمنة</h3>
           <p class="text-sm text-slate-500 leading-relaxed">متابعة دورية للسكري وضغط الدم والقلب بخطة علاجية مستمرة.</p>
         </div>
-        <div class="border border-slate-200 rounded-2xl p-5 hover:border-brand-500 transition-colors">
-          <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4"><i data-lucide="flask-conical" class="w-6 h-6"></i></div>
+        <div class="rv rv-d2 lift border border-slate-200 rounded-3xl p-6">
+          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="flask-conical" class="w-6 h-6"></i></div>
           <h3 class="font-extrabold mb-1">تحاليل وفحوصات</h3>
           <p class="text-sm text-slate-500 leading-relaxed">تحاليل دم وفحوصات تشخيصية دقيقة مع نتائج سريعة تُسلَّم للطبيب.</p>
         </div>
-        <div class="border border-slate-200 rounded-2xl p-5 hover:border-brand-500 transition-colors">
-          <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4"><i data-lucide="syringe" class="w-6 h-6"></i></div>
+        <div class="rv rv-d3 lift border border-slate-200 rounded-3xl p-6">
+          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="syringe" class="w-6 h-6"></i></div>
           <h3 class="font-extrabold mb-1">تلقيح ووقاية</h3>
           <p class="text-sm text-slate-500 leading-relaxed">لقاحات للأطفال والكبار وبرامج وقاية للحفاظ على صحتك وصحة عائلتك.</p>
         </div>
@@ -161,17 +145,32 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif
   </section>
 
   <!-- الأطباء -->
-  <section id="doctors" class="max-w-6xl mx-auto px-4 py-14">
-    <div class="text-center mb-9">
+  <section id="doctors" class="max-w-6xl mx-auto px-4 py-16">
+    <div class="text-center mb-10 rv">
       <div class="text-brand-700 font-bold text-sm mb-1">فريقنا الطبي</div>
-      <h2 class="text-2xl sm:text-3xl font-extrabold">ستة أطباء في ستة اختصاصات</h2>
+      <h2 class="text-3xl sm:text-4xl font-black">ستة أطباء في ستة اختصاصات</h2>
     </div>
     <div id="doctors-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
   </section>
 
+  <!-- بانر انضمام العيادات -->
+  <section class="max-w-6xl mx-auto px-4 pb-16">
+    <div class="rv relative overflow-hidden rounded-[2rem] bg-gradient-to-l from-brand-800 via-brand-700 to-sky-700 text-white px-6 py-10 sm:px-12 sm:py-12">
+      <div class="aurora aurora-b" style="opacity:.35"></div>
+      <div class="relative flex flex-col md:flex-row md:items-center gap-6 justify-between">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black">عندك عيادة؟ انضم إلى المنصة الوطنية</h2>
+          <p class="text-white/85 mt-2 max-w-lg leading-relaxed">صفحة خاصة بعيادتك، حجوزات منظمة، ولوحة قيادة لكل دور — في أي ولاية كنت. ابدأ بتجربة مجانية.</p>
+        </div>
+        <a href="#/join" class="btn-shine shrink-0 inline-flex items-center gap-2 bg-white text-brand-800 hover:bg-brand-50 font-extrabold px-7 py-4 rounded-2xl transition-colors"><i data-lucide="building-2" class="w-5 h-5"></i> اطلب الانضمام</a>
+      </div>
+    </div>
+  </section>
+
   <!-- ساعات العمل -->
-  <section id="hours" class="bg-brand-900 text-white">
-    <div class="max-w-6xl mx-auto px-4 py-12 grid md:grid-cols-3 gap-8">
+  <section id="hours" class="bg-brand-900 text-white relative overflow-hidden">
+    <div class="aurora aurora-a" style="opacity:.25"></div>
+    <div class="relative max-w-6xl mx-auto px-4 py-12 grid md:grid-cols-3 gap-8">
       <div>
         <div class="flex items-center gap-2 font-extrabold text-lg mb-3"><i data-lucide="clock" class="w-5 h-5"></i> ساعات العمل</div>
         <ul class="space-y-2 text-white/90 text-sm font-medium">
@@ -188,7 +187,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif
         <p class="text-white/90 text-sm leading-relaxed">يُرجى الحضور قبل موعدك بعشر دقائق وإحضار بطاقة الشفاء وأي تحاليل سابقة.</p>
       </div>
     </div>
-    <div class="border-t border-white/15 py-4 text-center text-xs text-white/70">
+    <div class="relative border-t border-white/15 py-4 text-center text-xs text-white/70">
       <div class="flex items-center justify-center gap-5 flex-wrap mb-2 text-[13px] font-bold text-white/85">
         <a href="#/privacy" class="hover:text-white hover:underline">سياسة الخصوصية</a>
         <a href="#/terms" class="hover:text-white hover:underline">شروط الاستخدام</a>

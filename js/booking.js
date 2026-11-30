@@ -40,7 +40,7 @@ async function loadTaken() {
 }
 
 function section(n, title, body, done) {
-  return `<div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+  return `<div class="min-w-0 bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-[0_14px_34px_-24px_rgba(15,118,110,0.35)]">
     <div class="flex items-center gap-3 mb-4">
       <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-extrabold ${done ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-500'}">${done ? '<i data-lucide="check" class="w-4 h-4"></i>' : n}</span>
       <h3 class="font-extrabold">${title}</h3>
@@ -101,7 +101,7 @@ function render() {
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">${ready ? 'سيصلك رقم مرجعي بعد الإرسال، ويؤكد الاستقبال موعدك.' : 'أكمل الخطوات لتفعيل الحجز.'}</p>
   </aside>`;
 
-  root.innerHTML = `<div class="grid lg:grid-cols-[1fr_320px] gap-5 items-start">
+  root.innerHTML = `<div class="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
     <div class="space-y-5">
       ${section(1, 'اختر الطبيب', doctorHtml, !!state.doctor)}
       ${section(2, 'اختر اليوم', dateHtml, !!state.date)}

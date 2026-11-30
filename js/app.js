@@ -38,11 +38,44 @@ function initCarousel() {
 }
 
 function renderDoctorsGrid() {
-  $('#doctors-grid').innerHTML = DOCTORS.map((d) => `
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 flex items-center gap-4">
-      <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i data-lucide="${d.icon}" class="w-7 h-7"></i></div>
+  $('#doctors-grid').innerHTML = DOCTORS.map((d, i) => `
+    <div class="rv ${i % 3 === 1 ? 'rv-d1' : i % 3 === 2 ? 'rv-d2' : ''} lift bg-white border border-slate-200 rounded-3xl p-5 flex items-center gap-4">
+      <div class="ring-grad shrink-0"><div class="w-14 h-14 bg-brand-50 text-brand-700 flex items-center justify-center"><i data-lucide="${d.icon}" class="w-7 h-7"></i></div></div>
       <div><div class="font-extrabold">${d.name}</div><div class="text-sm text-slate-500 font-medium">${d.spec}</div></div>
     </div>`).join('');
+  observeReveals();
+}
+
+// ---------- الظهور عند التمرير + العدّادات ----------
+let revealObs = null;
+function observeReveals() {
+  const els = document.querySelectorAll('.rv:not(.in)');
+  if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('in')); return; }
+  if (!revealObs) {
+    revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+  }
+  els.forEach((el) => revealObs.observe(el));
+}
+function initCounters() {
+  const nums = document.querySelectorAll('[data-count]');
+  if (!nums.length) return;
+  const run = (el) => {
+    const target = parseInt(el.dataset.count, 10) || 0;
+    const t0 = performance.now(), dur = 1300;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * ease);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  if (!('IntersectionObserver' in window)) { nums.forEach(run); return; }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { run(en.target); obs.unobserve(en.target); } });
+  }, { threshold: 0.4 });
+  nums.forEach((el) => obs.observe(el));
 }
 
 // ---------- التوجيه ----------
@@ -110,6 +143,9 @@ loadDoctors().finally(() => {
   initCarousel();
   initBooking();
   initMusic();
+  observeReveals();
+  initCounters();
+  setTimeout(() => document.querySelectorAll('.rv:not(.in)').forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight) el.classList.add('in'); }), 1500);
   route();
   refreshIcons();
 });

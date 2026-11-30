@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; scroll-padding-top: 76px; overflow-x: clip; }
+body { font-family: 'Cairo', sans-serif; background: #f6faf9; color: #0f172a; overflow-x: clip; }
+input, select, button, textarea { font-family: inherit; }
+img { max-width: 100%; }
+
+/* ---------- الحقول والرقائق ---------- */
+.field { width: 100%; border: 1px solid #cbd5e1; background: #fff; border-radius: 0.75rem; padding: 0.7rem 0.9rem; font-size: 0.95rem; outline: none; transition: border-color .15s, box-shadow .15s; }
+.field:focus { border-color: #0f766e; box-shadow: 0 0 0 3px #99f6e4; }
+.chip-on { background: #0f766e; color: #fff; border-color: #0f766e; }
+.slot:disabled { background: #f1f5f9; color: #cbd5e1; text-decoration: line-through; cursor: not-allowed; border-color: #e2e8f0; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* ---------- الهيرو ---------- */
+.slide { opacity: 0; transition: opacity 1.2s ease; }
+.slide.active { opacity: 1; animation: kenburns 7s ease-out forwards; }
+@keyframes kenburns { from { transform: scale(1.12) } to { transform: scale(1) } }
+.aurora { position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .5; pointer-events: none; }
+.aurora-a { width: 480px; height: 480px; background: #14b8a6; top: -140px; inset-inline-start: -120px; animation: drift 11s ease-in-out infinite alternate; }
+.aurora-b { width: 420px; height: 420px; background: #0ea5e9; bottom: -160px; inset-inline-end: -100px; animation: drift 13s ease-in-out infinite alternate-reverse; }
+@keyframes drift { from { transform: translate(0, 0) scale(1) } to { transform: translate(50px, 34px) scale(1.12) } }
+.grad-text { background: linear-gradient(92deg, #5eead4, #7dd3fc 55%, #a7f3d0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.glass { background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+@keyframes bounceDown { 0%, 100% { transform: translateY(0); opacity: .9 } 50% { transform: translateY(8px); opacity: .5 } }
+.scroll-hint { animation: bounceDown 1.8s ease-in-out infinite; }
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; inset-inline-start: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg); transition: inset-inline-start .6s ease; }
+.btn-shine:hover::after { inset-inline-start: 130%; }
+
+/* ---------- الظهور عند التمرير ---------- */
+.rv { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.22, .8, .3, 1), transform .8s cubic-bezier(.22, .8, .3, 1); }
+.rv.in { opacity: 1; transform: none; }
+.rv-d1 { transition-delay: .08s } .rv-d2 { transition-delay: .16s } .rv-d3 { transition-delay: .24s } .rv-d4 { transition-delay: .32s }
+
+/* ---------- بطاقات ---------- */
+.lift { transition: transform .35s cubic-bezier(.22, .8, .3, 1), box-shadow .35s, border-color .35s; }
+.lift:hover { transform: translateY(-5px); box-shadow: 0 18px 38px -18px rgba(15, 118, 110, .35); border-color: #14b8a6; }
+.icon-tile { background: linear-gradient(135deg, #0f766e, #0ea5e9); color: #fff; box-shadow: 0 10px 22px -10px rgba(13, 148, 136, .55); }
+.ring-grad { background: linear-gradient(135deg, #14b8a6, #0ea5e9); padding: 2px; border-radius: 1.1rem; }
+.ring-grad > div { border-radius: 1rem; }
+
+/* ---------- الموسيقى ---------- */
+@keyframes eq { 0%, 100% { height: 4px } 50% { height: 14px } }
+.eq span { display: block; width: 3px; background: currentColor; border-radius: 2px; animation: eq 0.9s ease-in-out infinite; }
+.eq span:nth-child(2) { animation-delay: .2s } .eq span:nth-child(3) { animation-delay: .4s }
+input[type=range] { accent-color: #0f766e; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.active, .aurora-a, .aurora-b, .scroll-hint, .eq span { animation: none; }
+  .rv { opacity: 1; transform: none; transition: none; }
+}
