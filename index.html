@@ -188,7 +188,14 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif
         <p class="text-white/90 text-sm leading-relaxed">يُرجى الحضور قبل موعدك بعشر دقائق وإحضار بطاقة الشفاء وأي تحاليل سابقة.</p>
       </div>
     </div>
-    <div class="border-t border-white/15 py-4 text-center text-xs text-white/70">© عيادة الشفاء — سطيف. جميع الحقوق محفوظة.</div>
+    <div class="border-t border-white/15 py-4 text-center text-xs text-white/70">
+      <div class="flex items-center justify-center gap-5 flex-wrap mb-2 text-[13px] font-bold text-white/85">
+        <a href="#/privacy" class="hover:text-white hover:underline">سياسة الخصوصية</a>
+        <a href="#/terms" class="hover:text-white hover:underline">شروط الاستخدام</a>
+        <a href="#/join" class="hover:text-white hover:underline">للعيادات — انضم إلى المنصة</a>
+      </div>
+      © عيادة الشفاء — سطيف · منصة حجز مواعيد العيادات لكل ولايات الجزائر. جميع الحقوق محفوظة.
+    </div>
   </section>
 </div>
 
@@ -202,6 +209,8 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif
 <main id="view-account" class="hidden max-w-4xl mx-auto px-4 py-8 min-h-[70vh]"></main>
 <!-- ================= المدير ================= -->
 <main id="view-admin" class="hidden max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"></main>
+<!-- ================= صفحات قانونية / للعيادات ================= -->
+<main id="view-legal" class="hidden max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"></main>
 
 <!-- نافذة منبثقة -->
 <div id="modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 items-end sm:items-center justify-center p-0 sm:p-4">

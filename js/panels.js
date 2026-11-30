@@ -39,7 +39,7 @@ export function mountAuth(el, mode = 'login') {
         <select id="a-doctor" class="field">${ALL_DOCTORS.map((d) => `<option value="${d.id}">${esc(d.name)} — ${esc(d.spec)}</option>`).join('')}</select></label>
       <div id="a-err" class="text-sm font-semibold text-rose-700 hidden"></div>
       <button class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl py-3 transition-colors">إنشاء الحساب والدخول</button>
-      <p class="text-xs text-slate-500 text-center leading-relaxed">اختر نوع حسابك الصحيح — كل نوع يفتح واجهته الخاصة به.</p>
+      <p class="text-xs text-slate-500 text-center leading-relaxed">اختر نوع حسابك الصحيح — كل نوع يفتح واجهته الخاصة به.<br>بإنشاء الحساب أنت توافق على <a href="#/terms" class="font-bold text-brand-700 hover:underline">شروط الاستخدام</a> و<a href="#/privacy" class="font-bold text-brand-700 hover:underline">سياسة الخصوصية</a>.</p>
     </form>`}
   </div>`;
   refreshIcons();

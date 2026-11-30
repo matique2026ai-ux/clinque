@@ -3,6 +3,7 @@ import { initMusic } from './music.js';
 import { initBooking } from './booking.js';
 import { mountReception, mountDoctor, unmountStaff } from './staff.js';
 import { mountAuth, mountAccount, mountAdmin } from './panels.js';
+import { mountPrivacy, mountTerms, mountJoin } from './legal.js';
 import { currentUser, ROLES } from './auth.js';
 
 const $ = (s) => document.querySelector(s);
@@ -59,8 +60,9 @@ function route() {
   const h = location.hash || '#/';
   const view = h.startsWith('#/reception') ? 'reception' : h.startsWith('#/doctor') ? 'doctor'
     : h.startsWith('#/register') ? 'register' : h.startsWith('#/auth') ? 'auth'
-    : h.startsWith('#/account') ? 'account' : h.startsWith('#/admin') ? 'admin' : 'home';
-  for (const v of ['home', 'reception', 'doctor', 'auth', 'register', 'account', 'admin']) {
+    : h.startsWith('#/account') ? 'account' : h.startsWith('#/admin') ? 'admin'
+    : (h.startsWith('#/privacy') || h.startsWith('#/terms') || h.startsWith('#/join')) ? 'legal' : 'home';
+  for (const v of ['home', 'reception', 'doctor', 'auth', 'register', 'account', 'admin', 'legal']) {
     const el = $('#view-' + v);
     if (el) el.classList.toggle('hidden', v !== view && !(view === 'register' && v === 'auth'));
   }
@@ -73,6 +75,11 @@ function route() {
   if (view === 'register') mountAuth($('#view-auth'), 'register');
   if (view === 'account') mountAccount($('#view-account'));
   if (view === 'admin') mountAdmin($('#view-admin'));
+  if (view === 'legal') {
+    if (h.startsWith('#/privacy')) mountPrivacy($('#view-legal'));
+    else if (h.startsWith('#/terms')) mountTerms($('#view-legal'));
+    else mountJoin($('#view-legal'));
+  }
   updateNav();
   window.scrollTo(0, 0);
   if (view === 'home' && pendingScroll) {
