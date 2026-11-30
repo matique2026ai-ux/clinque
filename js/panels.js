@@ -1,0 +1,172 @@
+import { api, DOCTORS, fmtDate, esc, badge, refreshIcons, toast } from './util.js';
+import { ROLES, registerUser, loginUser, currentUser, logoutUser, allUsers, deleteUser, validPhone, normPhone, myRefs, removeMyRef } from './auth.js';
+
+const SETTINGS_KEY = 'echifa_settings';
+export const clinicSettings = () => {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch (e) { return {}; }
+};
+
+// ================= الدخول / التسجيل =================
+export function mountAuth(el, mode = 'login') {
+  const u = currentUser();
+  if (u) { location.hash = ROLES[u.role].home; return; }
+  el.innerHTML = `
+  <div class="max-w-md mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 mt-6">
+    <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-4"><i data-lucide="heart-pulse" class="w-7 h-7"></i></div>
+    <h2 class="text-xl font-extrabold text-center">عيادة الشفاء — سطيف</h2>
+    <p class="text-sm text-slate-500 text-center mt-1">${mode === 'login' ? 'سجّل دخولك لمتابعة حجوزاتك ولوحتك' : 'أنشئ حسابك في دقيقة واحدة'}</p>
+    <div class="grid grid-cols-2 gap-2 bg-slate-100 rounded-xl p-1 mt-6">
+      <a href="#/auth" class="text-center font-bold text-sm rounded-lg py-2.5 ${mode === 'login' ? 'bg-white shadow-sm text-brand-800' : 'text-slate-500'}">دخول</a>
+      <a href="#/register" class="text-center font-bold text-sm rounded-lg py-2.5 ${mode === 'register' ? 'bg-white shadow-sm text-brand-800' : 'text-slate-500'}">حساب جديد</a>
+    </div>
+    ${mode === 'login' ? `
+    <form id="auth-f" class="space-y-3 mt-6">
+      <label class="block"><span class="block text-sm font-bold mb-1.5">رقم الهاتف</span><input id="a-phone" class="field" dir="ltr" style="text-align:right" inputmode="tel" autocomplete="tel" placeholder="05 50 12 34 56"></label>
+      <label class="block"><span class="block text-sm font-bold mb-1.5">كلمة السر</span><input id="a-pass" type="password" class="field" autocomplete="current-password" placeholder="••••••••"></label>
+      <div id="a-err" class="text-sm font-semibold text-rose-700 hidden"></div>
+      <button class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl py-3 transition-colors">دخول</button>
+      <p class="text-xs text-slate-500 text-center leading-relaxed">طاقم العيادة (الاستقبال والأطباء) يدخل أيضًا من هنا وينتقل إلى لوحته مباشرة.</p>
+    </form>` : `
+    <form id="auth-f" class="space-y-3 mt-6">
+      <label class="block"><span class="block text-sm font-bold mb-1.5">الاسم الكامل</span><input id="a-name" class="field" maxlength="60" autocomplete="name" placeholder="مثال: محمد بن علي"></label>
+      <label class="block"><span class="block text-sm font-bold mb-1.5">رقم الهاتف</span><input id="a-phone" class="field" dir="ltr" style="text-align:right" inputmode="tel" autocomplete="tel" placeholder="05 50 12 34 56"></label>
+      <label class="block"><span class="block text-sm font-bold mb-1.5">كلمة السر</span><input id="a-pass" type="password" class="field" autocomplete="new-password" placeholder="6 أحرف على الأقل"></label>
+      <label class="block"><span class="block text-sm font-bold mb-1.5">نوع الحساب</span>
+        <select id="a-role" class="field">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select></label>
+      <div id="a-err" class="text-sm font-semibold text-rose-700 hidden"></div>
+      <button class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl py-3 transition-colors">إنشاء الحساب والدخول</button>
+      <p class="text-xs text-slate-500 text-center leading-relaxed">حسابات الطاقم والمدير تُفعَّل من إدارة العيادة في النظام الكامل.</p>
+    </form>`}
+  </div>`;
+  refreshIcons();
+  const err = el.querySelector('#a-err');
+  const fail = (m) => { err.textContent = m; err.classList.remove('hidden'); };
+  el.querySelector('#auth-f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const phone = normPhone(el.querySelector('#a-phone').value);
+    const pass = el.querySelector('#a-pass').value;
+    if (!validPhone(phone)) return fail('رقم الهاتف غير صالح');
+    try {
+      if (mode === 'login') {
+        const user = await loginUser(phone, pass);
+        toast('مرحبًا ' + user.name, 'ok');
+        location.hash = ROLES[user.role].home;
+      } else {
+        const name = el.querySelector('#a-name').value.trim();
+        const role = el.querySelector('#a-role').value;
+        if (name.length < 3) return fail('أدخل الاسم الكامل');
+        if (pass.length < 6) return fail('كلمة السر: 6 أحرف على الأقل');
+        await registerUser({ name, phone, password: pass, role });
+        await loginUser(phone, pass);
+        toast('تم إنشاء حسابك، مرحبًا بك', 'ok');
+        location.hash = ROLES[role].home;
+      }
+    } catch (ex) { fail(ex.message); }
+  });
+}
+
+// ================= لوحة المريض =================
+export function mountAccount(el) {
+  const u = currentUser();
+  if (!u || u.role !== 'patient') { location.hash = '#/auth'; return; }
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div><h1 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="user" class="w-6 h-6 text-brand-700"></i> حسابي</h1>
+      <p class="text-sm text-slate-500 mt-0.5">${esc(u.name)} — <span dir="ltr">${esc(u.phone)}</span></p></div>
+      <button id="acc-logout" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-rose-600 border border-slate-200 rounded-lg px-3 py-2 bg-white"><i data-lucide="log-out" class="w-4 h-4"></i> خروج</button>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"><h2 class="font-extrabold">حجوزاتي</h2>
+      <a href="#/" data-scroll="booking" class="text-sm font-bold text-brand-700 hover:underline">حجز جديد</a></div>
+      <div id="acc-list" class="p-5"><p class="text-sm text-slate-500">جارٍ التحميل…</p></div>
+    </div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">تظهر هنا الحجوزات التي تمّت من هذا الجهاز وأنت مسجّل. لإلغاء موعد نهائيًا اتصل بالعيادة أو مرّ على الاستقبال.</p>`;
+  refreshIcons();
+  el.querySelector('#acc-logout').onclick = () => { logoutUser(); toast('تم تسجيل الخروج', 'ok'); location.hash = '#/'; };
+  loadMyBookings(el, u);
+}
+
+async function loadMyBookings(el, u) {
+  const box = el.querySelector('#acc-list');
+  if (!box) return;
+  const refs = myRefs(u.phone);
+  if (!refs.length) {
+    box.innerHTML = `<div class="text-center text-slate-500 text-sm py-8"><i data-lucide="calendar-x" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>لا توجد حجوزات مرتبطة بحسابك بعد.<br><a href="#/" data-scroll="booking" class="text-brand-700 font-bold hover:underline">احجز موعدك الأول</a></div>`;
+    refreshIcons(); return;
+  }
+  const rows = [];
+  for (const ref of refs) {
+    try {
+      const r = await api(`/lookup?ref=${encodeURIComponent(ref)}&phone=${encodeURIComponent(u.phone)}`);
+      const b = r.booking; const d = DOCTORS.find((x) => x.id === b.doctor) || DOCTORS[0];
+      rows.push(`<li class="py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="w-16 shrink-0 text-lg font-extrabold text-brand-800" dir="ltr">${b.time}</div>
+        <div class="flex-1 min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="font-bold">${d.name}</span>${badge(b.status)}</div>
+        <div class="text-xs text-slate-500 mt-1">${fmtDate(b.date)} — ${d.spec} — ${b.type} — <span dir="ltr" class="font-semibold">${b.ref}</span></div></div>
+        <button data-hide="${b.ref}" class="text-xs font-bold text-slate-500 hover:text-rose-600 border border-slate-200 rounded-lg px-3 py-2">إخفاء من قائمتي</button></li>`);
+    } catch (e) { /* حجز لم يعد متاحًا بالتتبع */ }
+  }
+  box.innerHTML = rows.length ? `<ul class="divide-y divide-slate-100">${rows.join('')}</ul>`
+    : `<div class="text-center text-slate-500 text-sm py-8">تعذّر عرض الحجوزات حاليًا، حاول لاحقًا.</div>`;
+  box.querySelectorAll('[data-hide]').forEach((b) => (b.onclick = () => { removeMyRef(u.phone, b.dataset.hide); loadMyBookings(el, u); }));
+  refreshIcons();
+}
+
+// ================= لوحة المدير =================
+export function mountAdmin(el) {
+  const u = currentUser();
+  if (!u || u.role !== 'admin') { location.hash = '#/auth'; return; }
+  const users = allUsers();
+  const byRole = (r) => users.filter((x) => x.role === r).length;
+  const s = clinicSettings();
+  const openH = s.open || '08:00', closeH = s.close || '17:00';
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div><h1 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="shield-check" class="w-6 h-6 text-brand-700"></i> لوحة مدير العيادة</h1>
+      <p class="text-sm text-slate-500 mt-0.5">${esc(u.name)} — إدارة الأطباء والمستخدمين وإعدادات العيادة</p></div>
+      <button id="adm-logout" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-rose-600 border border-slate-200 rounded-lg px-3 py-2 bg-white"><i data-lucide="log-out" class="w-4 h-4"></i> خروج</button>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      ${[['users', 'كل المستخدمين', users.length, 'text-brand-700 bg-brand-50'], ['user', 'المرضى', byRole('patient'), 'text-sky-600 bg-sky-50'], ['stethoscope', 'الأطباء', DOCTORS.length, 'text-violet-600 bg-violet-50'], ['concierge-bell', 'طاقم الاستقبال', byRole('reception'), 'text-amber-600 bg-amber-50']].map(([icon, label, n, c]) => `
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3"><span class="w-11 h-11 rounded-xl flex items-center justify-center ${c}"><i data-lucide="${icon}" class="w-5 h-5"></i></span>
+      <div><div class="text-2xl font-extrabold leading-none">${n}</div><div class="text-xs font-semibold text-slate-500 mt-1">${label}</div></div></div>`).join('')}
+    </div>
+    <div class="grid lg:grid-cols-2 gap-5 items-start">
+      <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="stethoscope" class="w-5 h-5 text-brand-700"></i> الأطباء وأوقات العمل</h2></div>
+        <ul class="divide-y divide-slate-100">${DOCTORS.map((d) => `<li class="px-5 py-3.5 flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i data-lucide="${d.icon}" class="w-5 h-5"></i></span>
+          <div class="flex-1 min-w-0"><div class="font-bold text-sm">${d.name}</div><div class="text-xs text-slate-500">${d.spec}</div></div>
+          <span class="text-xs font-bold text-slate-500" dir="ltr">${openH} – ${closeH}</span>
+          <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 px-2.5 py-0.5 text-xs font-semibold">يعمل</span></li>`).join('')}</ul>
+        <div class="px-5 py-4 border-t border-slate-100 grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+          <label class="block"><span class="block text-xs font-bold mb-1">الفتح</span><input id="adm-open" type="time" class="field" value="${openH}"></label>
+          <label class="block"><span class="block text-xs font-bold mb-1">الإغلاق</span><input id="adm-close" type="time" class="field" value="${closeH}"></label>
+          <button id="adm-save-hours" class="bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold rounded-xl px-4 py-3">حفظ</button>
+        </div>
+        <p class="px-5 pb-4 text-xs text-slate-500">أيام العمل: السبت – الخميس، الجمعة مغلق. تعديل القائمة والأوقات يُفعَّل على الحجوزات في النظام الكامل.</p>
+      </section>
+      <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 text-brand-700"></i> المستخدمون</h2></div>
+        <div id="adm-users">${users.length ? `<ul class="divide-y divide-slate-100">${users.map((x) => `<li class="px-5 py-3 flex items-center gap-3">
+          <span class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"><i data-lucide="${ROLES[x.role].icon}" class="w-4 h-4"></i></span>
+          <div class="flex-1 min-w-0"><div class="font-bold text-sm truncate">${esc(x.name)}</div><div class="text-xs text-slate-500" dir="ltr">${esc(x.phone)}</div></div>
+          <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 px-2.5 py-0.5 text-xs font-semibold">${ROLES[x.role].label}</span>
+          ${x.phone === u.phone ? '' : `<button data-del="${esc(x.phone)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>`}</li>`).join('')}</ul>`
+        : '<div class="p-8 text-center text-slate-500 text-sm">لا يوجد مستخدمون بعد.</div>'}</div>
+      </section>
+    </div>`;
+  refreshIcons();
+  el.querySelector('#adm-logout').onclick = () => { logoutUser(); toast('تم تسجيل الخروج', 'ok'); location.hash = '#/'; };
+  el.querySelector('#adm-save-hours').onclick = () => {
+    const st = clinicSettings();
+    st.open = el.querySelector('#adm-open').value || '08:00';
+    st.close = el.querySelector('#adm-close').value || '17:00';
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(st));
+    toast('تم حفظ أوقات العمل', 'ok'); mountAdmin(el);
+  };
+  el.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => {
+    if (!confirm('حذف هذا المستخدم نهائيًا؟')) return;
+    deleteUser(b.dataset.del); toast('تم حذف المستخدم', 'ok'); mountAdmin(el);
+  }));
+}

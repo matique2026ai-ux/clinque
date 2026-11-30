@@ -65,6 +65,8 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif
     </nav>
     <div class="flex items-center gap-2">
       <a id="nav-staff-home" href="#/" class="hidden items-center gap-1.5 text-sm font-semibold text-slate-600 px-3 py-2 rounded-lg hover:bg-slate-100"><i data-lucide="arrow-right" class="w-4 h-4"></i> الرئيسية</a>
+      <a id="nav-auth" href="#/auth" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 px-3 py-2 rounded-lg hover:bg-slate-100"><i data-lucide="log-in" class="w-4 h-4"></i> دخول</a>
+      <a id="nav-account" href="#/account" class="hidden items-center gap-1.5 text-sm font-bold text-brand-700 px-3 py-2 rounded-lg hover:bg-brand-50"><i data-lucide="user" class="w-4 h-4"></i> حسابي</a>
       <a href="#/" data-scroll="booking" class="inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors"><i data-lucide="calendar-plus" class="w-4 h-4"></i> احجز الآن</a>
     </div>
   </div>
@@ -194,6 +196,12 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif
 <main id="view-reception" class="hidden max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"></main>
 <!-- ================= الطبيب ================= -->
 <main id="view-doctor" class="hidden max-w-4xl mx-auto px-4 py-8 min-h-[70vh]"></main>
+<!-- ================= الدخول / التسجيل ================= -->
+<main id="view-auth" class="hidden max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"></main>
+<!-- ================= حساب المريض ================= -->
+<main id="view-account" class="hidden max-w-4xl mx-auto px-4 py-8 min-h-[70vh]"></main>
+<!-- ================= المدير ================= -->
+<main id="view-admin" class="hidden max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"></main>
 
 <!-- نافذة منبثقة -->
 <div id="modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 items-end sm:items-center justify-center p-0 sm:p-4">

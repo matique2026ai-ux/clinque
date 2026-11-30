@@ -1,4 +1,5 @@
 import { api, ApiError, DOCTORS, doctorById, TIMES, algiersNow, addDays, dow, parseDate, DAYS, MONTHS, fmtDate, esc, badge, refreshIcons, toast } from './util.js';
+import { currentUser, addMyRef, normPhone } from './auth.js';
 
 const state = { doctor: null, date: null, time: null, name: '', phone: '', type: 'عام', taken: [], loading: false, busy: false, done: null, error: '' };
 let root;
@@ -144,6 +145,8 @@ async function submit() {
   try {
     const r = await api('/book', { method: 'POST', body: { name: state.name, phone: state.phone, type: state.type, doctor: state.doctor, date: state.date, time: state.time } });
     state.done = r.booking;
+    const u = currentUser();
+    if (u && u.role === 'patient' && normPhone(u.phone) === normPhone(state.phone)) addMyRef(u.phone, r.booking.ref);
     toast('تم حفظ حجزك بنجاح', 'ok');
   } catch (e) {
     state.error = e.message;
@@ -184,6 +187,8 @@ function initLookup() {
 
 export function initBooking() {
   root = document.getElementById('booking-root');
+  const u = currentUser();
+  if (u && u.role === 'patient') { state.name = u.name; state.phone = u.phone; }
   root.addEventListener('click', async (e) => {
     const t = e.target.closest('button');
     if (!t) return;

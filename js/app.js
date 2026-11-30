@@ -2,6 +2,8 @@ import { refreshIcons, DOCTORS } from './util.js';
 import { initMusic } from './music.js';
 import { initBooking } from './booking.js';
 import { mountReception, mountDoctor, unmountStaff } from './staff.js';
+import { mountAuth, mountAccount, mountAdmin } from './panels.js';
+import { currentUser, ROLES } from './auth.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -44,15 +46,34 @@ function renderDoctorsGrid() {
 
 // ---------- التوجيه ----------
 let pendingScroll = null;
+function updateNav() {
+  const u = currentUser();
+  $('#nav-auth').classList.toggle('hidden', !!u);
+  $('#nav-auth').classList.toggle('inline-flex', !u);
+  const acc = $('#nav-account');
+  acc.classList.toggle('hidden', !u);
+  acc.classList.toggle('inline-flex', !!u);
+  if (u) { acc.setAttribute('href', ROLES[u.role].home); acc.lastChild.textContent = u.role === 'patient' ? ' حسابي' : ' لوحتي'; }
+}
 function route() {
   const h = location.hash || '#/';
-  const view = h.startsWith('#/reception') ? 'reception' : h.startsWith('#/doctor') ? 'doctor' : 'home';
-  for (const v of ['home', 'reception', 'doctor']) $('#view-' + v).classList.toggle('hidden', v !== view);
+  const view = h.startsWith('#/reception') ? 'reception' : h.startsWith('#/doctor') ? 'doctor'
+    : h.startsWith('#/register') ? 'register' : h.startsWith('#/auth') ? 'auth'
+    : h.startsWith('#/account') ? 'account' : h.startsWith('#/admin') ? 'admin' : 'home';
+  for (const v of ['home', 'reception', 'doctor', 'auth', 'register', 'account', 'admin']) {
+    const el = $('#view-' + v);
+    if (el) el.classList.toggle('hidden', v !== view && !(view === 'register' && v === 'auth'));
+  }
   $('#nav-staff-home').classList.toggle('hidden', view === 'home');
   $('#nav-staff-home').classList.toggle('inline-flex', view !== 'home');
   unmountStaff();
   if (view === 'reception') mountReception($('#view-reception'));
   if (view === 'doctor') mountDoctor($('#view-doctor'));
+  if (view === 'auth') mountAuth($('#view-auth'), 'login');
+  if (view === 'register') mountAuth($('#view-auth'), 'register');
+  if (view === 'account') mountAccount($('#view-account'));
+  if (view === 'admin') mountAdmin($('#view-admin'));
+  updateNav();
   window.scrollTo(0, 0);
   if (view === 'home' && pendingScroll) {
     const t = pendingScroll; pendingScroll = null;
