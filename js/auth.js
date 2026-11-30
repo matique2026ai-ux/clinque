@@ -2,7 +2,7 @@
 // الجلسة والملف الشخصي يُخزَّنان محليًا بعد الدخول لتبقى القراءة فورية.
 // كلمات السر لا تُحفظ صريحة أبدًا: ملح + بصمة SHA-256.
 
-import { sb } from './util.js';
+import { sb, setToken } from './util.js';
 
 const SESSION_KEY = 'echifa_session';
 const ME_KEY = 'echifa_me';
@@ -27,23 +27,23 @@ async function sha(text) {
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-const pub = (u) => ({ name: u.name, phone: u.phone, role: u.role, createdAt: u.created_at });
+const pub = (u) => ({ name: u.name, phone: u.phone, role: u.role, doctorId: u.doctor_id || null, createdAt: u.created_at });
 
 export async function fetchUsers() {
-  const rows = await sb('app_users?select=name,phone,role,created_at&order=created_at.asc');
+  const rows = await sb('app_users?select=name,phone,role,doctor_id,created_at&order=created_at.asc');
   return rows.map(pub);
 }
 
 export async function findUser(phone) {
-  const rows = await sb('app_users?phone=eq.' + encodeURIComponent(normPhone(phone)) + '&select=name,phone,role,salt,hash,created_at');
+  const rows = await sb('app_users?phone=eq.' + encodeURIComponent(normPhone(phone)) + '&select=name,phone,role,doctor_id,salt,hash,created_at');
   return (rows && rows[0]) || null;
 }
 
-export async function registerUser({ name, phone, password, role }) {
+export async function registerUser({ name, phone, password, role, doctorId }) {
   phone = normPhone(phone);
   if (await findUser(phone)) throw new Error('يوجد حساب بهذا الرقم، سجّل الدخول');
   const salt = crypto.randomUUID();
-  const row = { name: name.trim(), phone, role, salt, hash: await sha(salt + password), created_at: Date.now() };
+  const row = { name: name.trim(), phone, role, doctor_id: role === 'doctor' ? (doctorId || null) : null, salt, hash: await sha(salt + password), created_at: Date.now() };
   await sb('app_users', { method: 'POST', body: row });
   return pub(row);
 }
@@ -55,6 +55,14 @@ export async function loginUser(phone, password) {
   const me = pub(user);
   sessionStorage.setItem(SESSION_KEY, JSON.stringify({ phone: me.phone, role: me.role, at: Date.now() }));
   localStorage.setItem(ME_KEY, JSON.stringify(me));
+  // الطاقم (الاستقبال/الطبيب) يحصل على جلسة عمل لواجهته الخاصة
+  if (me.role === 'reception' || me.role === 'doctor') {
+    try {
+      const token = crypto.randomUUID() + crypto.randomUUID();
+      await sb('sessions', { method: 'POST', body: { token, role: me.role, exp: Date.now() + 12 * 60 * 60 * 1000 } });
+      setToken(me.role, token);
+    } catch (e) { /* تُنشأ عند فتح الواجهة إن لزم */ }
+  }
   return me;
 }
 
@@ -67,7 +75,12 @@ export function currentUser() {
   } catch (e) { return null; }
 }
 
-export function logoutUser() { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(ME_KEY); }
+export function logoutUser() {
+  sessionStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(ME_KEY);
+  setToken('reception', null);
+  setToken('doctor', null);
+}
 
 export async function deleteUser(phone) {
   await sb('app_users?phone=eq.' + encodeURIComponent(normPhone(phone)), { method: 'DELETE' });

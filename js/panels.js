@@ -1,4 +1,4 @@
-import { api, DOCTORS, fmtDate, esc, badge, refreshIcons, toast } from './util.js';
+import { api, sb, DOCTORS, ALL_DOCTORS, loadDoctors, algiersNow, fmtDate, esc, badge, refreshIcons, toast } from './util.js';
 import { ROLES, registerUser, loginUser, currentUser, logoutUser, fetchUsers, deleteUser, validPhone, normPhone, myRefs, removeMyRef } from './auth.js';
 
 const SETTINGS_KEY = 'echifa_settings';
@@ -33,14 +33,23 @@ export function mountAuth(el, mode = 'login') {
       <label class="block"><span class="block text-sm font-bold mb-1.5">كلمة السر</span><input id="a-pass" type="password" class="field" autocomplete="new-password" placeholder="6 أحرف على الأقل"></label>
       <label class="block"><span class="block text-sm font-bold mb-1.5">نوع الحساب</span>
         <select id="a-role" class="field">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select></label>
+      <label id="a-doc-wrap" class="block hidden"><span class="block text-sm font-bold mb-1.5">أنت أي طبيب؟</span>
+        <select id="a-doctor" class="field">${ALL_DOCTORS.map((d) => `<option value="${d.id}">${esc(d.name)} — ${esc(d.spec)}</option>`).join('')}</select></label>
       <div id="a-err" class="text-sm font-semibold text-rose-700 hidden"></div>
       <button class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl py-3 transition-colors">إنشاء الحساب والدخول</button>
-      <p class="text-xs text-slate-500 text-center leading-relaxed">حسابات الطاقم والمدير تُفعَّل من إدارة العيادة في النظام الكامل.</p>
+      <p class="text-xs text-slate-500 text-center leading-relaxed">اختر نوع حسابك الصحيح — كل نوع يفتح واجهته الخاصة به.</p>
     </form>`}
   </div>`;
   refreshIcons();
   const err = el.querySelector('#a-err');
   const fail = (m) => { err.textContent = m; err.classList.remove('hidden'); };
+  const roleSel = el.querySelector('#a-role');
+  if (roleSel) {
+    const wrap = el.querySelector('#a-doc-wrap');
+    const syncDoc = () => wrap.classList.toggle('hidden', roleSel.value !== 'doctor');
+    roleSel.addEventListener('change', syncDoc);
+    syncDoc();
+  }
   el.querySelector('#auth-f').addEventListener('submit', async (e) => {
     e.preventDefault();
     const phone = normPhone(el.querySelector('#a-phone').value);
@@ -54,9 +63,10 @@ export function mountAuth(el, mode = 'login') {
       } else {
         const name = el.querySelector('#a-name').value.trim();
         const role = el.querySelector('#a-role').value;
+        const doctorId = role === 'doctor' ? el.querySelector('#a-doctor').value : null;
         if (name.length < 3) return fail('أدخل الاسم الكامل');
         if (pass.length < 6) return fail('كلمة السر: 6 أحرف على الأقل');
-        await registerUser({ name, phone, password: pass, role });
+        await registerUser({ name, phone, password: pass, role, doctorId });
         await loginUser(phone, pass);
         toast('تم إنشاء حسابك، مرحبًا بك', 'ok');
         location.hash = ROLES[role].home;
@@ -123,6 +133,12 @@ export function mountAdmin(el) {
 async function loadAdmin(el, u) {
   let users = [];
   try { users = await fetchUsers(); } catch (e) { toast('تعذّر تحميل المستخدمين', 'err'); }
+  let todayCount = 0, pendingCount = 0;
+  try {
+    const rows = await sb('bookings?date=eq.' + algiersNow().date + '&select=status');
+    todayCount = rows.length;
+    pendingCount = rows.filter((r) => r.status === 'pending').length;
+  } catch (e) {}
   if (!el.isConnected) return;
   const byRole = (r) => users.filter((x) => x.role === r).length;
   const s = clinicSettings();
@@ -133,31 +149,45 @@ async function loadAdmin(el, u) {
       <p class="text-sm text-slate-500 mt-0.5">${esc(u.name)} — إدارة الأطباء والمستخدمين وإعدادات العيادة</p></div>
       <button id="adm-logout" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-rose-600 border border-slate-200 rounded-lg px-3 py-2 bg-white"><i data-lucide="log-out" class="w-4 h-4"></i> خروج</button>
     </div>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-      ${[['users', 'كل المستخدمين', users.length, 'text-brand-700 bg-brand-50'], ['user', 'المرضى', byRole('patient'), 'text-sky-600 bg-sky-50'], ['stethoscope', 'الأطباء', DOCTORS.length, 'text-violet-600 bg-violet-50'], ['concierge-bell', 'طاقم الاستقبال', byRole('reception'), 'text-amber-600 bg-amber-50']].map(([icon, label, n, c]) => `
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+      ${[['users', 'كل المستخدمين', users.length, 'text-brand-700 bg-brand-50'], ['user', 'المرضى', byRole('patient'), 'text-sky-600 bg-sky-50'], ['stethoscope', 'الأطباء', ALL_DOCTORS.length, 'text-violet-600 bg-violet-50'], ['concierge-bell', 'طاقم الاستقبال', byRole('reception'), 'text-amber-600 bg-amber-50'], ['calendar-check', 'حجوزات اليوم', todayCount, 'text-emerald-600 bg-emerald-50'], ['hourglass', 'بانتظار التأكيد', pendingCount, 'text-rose-600 bg-rose-50']].map(([icon, label, n, c]) => `
       <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3"><span class="w-11 h-11 rounded-xl flex items-center justify-center ${c}"><i data-lucide="${icon}" class="w-5 h-5"></i></span>
       <div><div class="text-2xl font-extrabold leading-none">${n}</div><div class="text-xs font-semibold text-slate-500 mt-1">${label}</div></div></div>`).join('')}
     </div>
     <div class="grid lg:grid-cols-2 gap-5 items-start">
       <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="stethoscope" class="w-5 h-5 text-brand-700"></i> الأطباء وأوقات العمل</h2></div>
-        <ul class="divide-y divide-slate-100">${DOCTORS.map((d) => `<li class="px-5 py-3.5 flex items-center gap-3">
+        <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="stethoscope" class="w-5 h-5 text-brand-700"></i> الأطباء — إضافة وتعديل من هنا</h2></div>
+        <ul class="divide-y divide-slate-100">${ALL_DOCTORS.map((d) => `<li class="px-5 py-3.5 flex items-center gap-3 ${d.active === false ? 'opacity-55' : ''}">
           <span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i data-lucide="${d.icon}" class="w-5 h-5"></i></span>
-          <div class="flex-1 min-w-0"><div class="font-bold text-sm">${d.name}</div><div class="text-xs text-slate-500">${d.spec}</div></div>
+          <div class="flex-1 min-w-0"><div class="font-bold text-sm">${esc(d.name)}</div><div class="text-xs text-slate-500">${esc(d.spec)}</div></div>
           <span class="text-xs font-bold text-slate-500" dir="ltr">${openH} – ${closeH}</span>
-          <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 px-2.5 py-0.5 text-xs font-semibold">يعمل</span></li>`).join('')}</ul>
+          ${d.active === false
+            ? '<span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 px-2.5 py-0.5 text-xs font-semibold">موقوف</span>'
+            : '<span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 px-2.5 py-0.5 text-xs font-semibold">يعمل</span>'}
+          <button data-toggle-doc="${d.id}" class="text-xs font-bold text-brand-700 hover:underline">${d.active === false ? 'تفعيل' : 'إيقاف'}</button>
+          <button data-del-doc="${d.id}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button></li>`).join('')}</ul>
+        <div class="px-5 py-4 border-t border-slate-100">
+          <div class="text-sm font-extrabold mb-2.5">إضافة طبيب جديد</div>
+          <div class="grid sm:grid-cols-[1fr_1fr_auto] gap-2">
+            <input id="adm-doc-name" class="field" maxlength="60" placeholder="اسم الطبيب — مثال: د. محمد أمين">
+            <input id="adm-doc-spec" class="field" maxlength="60" placeholder="الاختصاص — مثال: طب العيون">
+            <button id="adm-doc-add" class="bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold rounded-xl px-5 py-3">إضافة</button>
+          </div>
+          <label class="block mt-2.5"><span class="block text-xs font-bold mb-1">أيقونة الاختصاص</span>
+            <select id="adm-doc-icon" class="field">${['stethoscope', 'baby', 'heart-pulse', 'activity', 'scan-face', 'heart-handshake', 'eye', 'bone', 'brain', 'syringe', 'pill', 'thermometer'].map((i) => `<option value="${i}">${i}</option>`).join('')}</select></label>
+        </div>
         <div class="px-5 py-4 border-t border-slate-100 grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
           <label class="block"><span class="block text-xs font-bold mb-1">الفتح</span><input id="adm-open" type="time" class="field" value="${openH}"></label>
           <label class="block"><span class="block text-xs font-bold mb-1">الإغلاق</span><input id="adm-close" type="time" class="field" value="${closeH}"></label>
           <button id="adm-save-hours" class="bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold rounded-xl px-4 py-3">حفظ</button>
         </div>
-        <p class="px-5 pb-4 text-xs text-slate-500">أيام العمل: السبت – الخميس، الجمعة مغلق. تعديل القائمة والأوقات يُفعَّل على الحجوزات في النظام الكامل.</p>
+        <p class="px-5 pb-4 text-xs text-slate-500">أيام العمل: السبت – الخميس، الجمعة مغلق. الطبيب الموقوف لا يظهر في الحجز، وحجوزاته السابقة تبقى محفوظة.</p>
       </section>
       <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 text-brand-700"></i> المستخدمون</h2></div>
         <div id="adm-users">${users.length ? `<ul class="divide-y divide-slate-100">${users.map((x) => `<li class="px-5 py-3 flex items-center gap-3">
           <span class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"><i data-lucide="${ROLES[x.role].icon}" class="w-4 h-4"></i></span>
-          <div class="flex-1 min-w-0"><div class="font-bold text-sm truncate">${esc(x.name)}</div><div class="text-xs text-slate-500" dir="ltr">${esc(x.phone)}</div></div>
+          <div class="flex-1 min-w-0"><div class="font-bold text-sm truncate">${esc(x.name)}</div><div class="text-xs text-slate-500" dir="ltr">${esc(x.phone)}</div>${x.role === 'doctor' && x.doctorId ? `<div class="text-xs text-slate-500">${esc((ALL_DOCTORS.find((d) => d.id === x.doctorId) || {}).name || '')}</div>` : ''}</div>
           <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 px-2.5 py-0.5 text-xs font-semibold">${ROLES[x.role].label}</span>
           ${x.phone === u.phone ? '' : `<button data-del="${esc(x.phone)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>`}</li>`).join('')}</ul>`
         : '<div class="p-8 text-center text-slate-500 text-sm">لا يوجد مستخدمون بعد.</div>'}</div>
@@ -172,6 +202,36 @@ async function loadAdmin(el, u) {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(st));
     toast('تم حفظ أوقات العمل', 'ok'); mountAdmin(el);
   };
+  el.querySelector('#adm-doc-add').onclick = async () => {
+    const name = el.querySelector('#adm-doc-name').value.trim();
+    const spec = el.querySelector('#adm-doc-spec').value.trim();
+    const icon = el.querySelector('#adm-doc-icon').value;
+    if (name.length < 3 || spec.length < 2) { toast('أدخل اسم الطبيب واختصاصه', 'err'); return; }
+    try {
+      const sort = ALL_DOCTORS.reduce((m, d) => Math.max(m, d.sort || 0), 0) + 1;
+      await sb('doctors', { method: 'POST', body: { id: 'd' + Date.now().toString(36), name, spec, icon, active: true, sort } });
+      await loadDoctors();
+      toast('تمت إضافة الطبيب', 'ok'); mountAdmin(el);
+    } catch (e) { toast('تعذّرت الإضافة', 'err'); }
+  };
+  el.querySelectorAll('[data-toggle-doc]').forEach((b) => (b.onclick = async () => {
+    const d = ALL_DOCTORS.find((x) => x.id === b.dataset.toggleDoc);
+    if (!d) return;
+    try {
+      await sb('doctors?id=eq.' + encodeURIComponent(d.id), { method: 'PATCH', body: { active: d.active === false } });
+      await loadDoctors();
+      toast(d.active === false ? 'تم تفعيل الطبيب' : 'تم إيقاف الطبيب', 'ok'); mountAdmin(el);
+    } catch (e) { toast('تعذّر التعديل', 'err'); }
+  }));
+  el.querySelectorAll('[data-del-doc]').forEach((b) => (b.onclick = async () => {
+    const d = ALL_DOCTORS.find((x) => x.id === b.dataset.delDoc);
+    if (!d || !confirm(`حذف ${d.name} نهائيًا من القائمة؟`)) return;
+    try {
+      await sb('doctors?id=eq.' + encodeURIComponent(d.id), { method: 'DELETE' });
+      await loadDoctors();
+      toast('تم حذف الطبيب', 'ok'); mountAdmin(el);
+    } catch (e) { toast('تعذّر الحذف', 'err'); }
+  }));
   el.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
     if (!confirm('حذف هذا المستخدم نهائيًا؟')) return;
     try { await deleteUser(b.dataset.del); toast('تم حذف المستخدم', 'ok'); mountAdmin(el); }

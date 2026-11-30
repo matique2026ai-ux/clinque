@@ -1,5 +1,6 @@
-import { api, getToken, setToken, DOCTORS, doctorById, TIMES, algiersNow, addDays, fmtDate, esc, badge, refreshIcons, toast, STATUS } from './util.js';
+import { api, sb, getToken, setToken, DOCTORS, doctorById, TIMES, algiersNow, addDays, fmtDate, esc, badge, refreshIcons, toast, STATUS } from './util.js';
 import { bookableDates } from './booking.js';
+import { currentUser, logoutUser } from './auth.js';
 
 let poll = null;
 export function unmountStaff() { clearInterval(poll); poll = null; closeModal(); }
@@ -15,36 +16,28 @@ const ROLE_INFO = {
   doctor: { title: 'عرض الطبيب', icon: 'stethoscope', who: 'الطبيب' },
 };
 
-// ---------- بوابة الدخول ----------
+// ---------- بوابة الدخول: حساب المستخدم (هاتف + كلمة سر) ----------
 async function gate(el, role, onReady) {
   const info = ROLE_INFO[role];
   if (getToken(role)) return onReady();
+  const u = currentUser();
+  if (u && u.role === role) {
+    try {
+      const token = crypto.randomUUID() + crypto.randomUUID();
+      await sb('sessions', { method: 'POST', body: { token, role, exp: Date.now() + 12 * 60 * 60 * 1000 } });
+      setToken(role, token);
+      return onReady();
+    } catch (e) { /* رسالة الدخول بالأسفل */ }
+  }
   el.innerHTML = `<div class="max-w-sm mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 text-center mt-6">
     <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-4"><i data-lucide="${info.icon}" class="w-7 h-7"></i></div>
     <h2 class="text-xl font-extrabold">${info.title}</h2>
-    <p id="gate-msg" class="text-sm text-slate-500 mt-1">جارٍ التحقق…</p><div id="gate-form" class="mt-5"></div></div>`;
+    <p class="text-sm text-slate-500 mt-2 leading-relaxed">هذه الواجهة خاصة بـ${info.who}. سجّل الدخول بحسابك (رقم الهاتف وكلمة السر) وستنتقل إليها مباشرة.<br>ليس لديك حساب؟ أنشئه واختر نوع الحساب «${info.who}».</p>
+    <div class="grid grid-cols-2 gap-2 mt-6">
+      <a href="#/auth" class="bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl py-3 transition-colors">تسجيل الدخول</a>
+      <a href="#/register" class="border border-slate-200 hover:border-brand-600 font-bold rounded-xl py-3 transition-colors">إنشاء حساب</a>
+    </div></div>`;
   refreshIcons();
-  let status;
-  try { status = await api('/staff/status'); } catch (e) { document.getElementById('gate-msg').textContent = e.message; return; }
-  const exists = status[role];
-  document.getElementById('gate-msg').textContent = exists
-    ? `أدخل رمز دخول ${info.who} للمتابعة.`
-    : `هذه أول زيارة: أنشئ رمز دخول ${info.who} (من 4 إلى 8 أرقام). احتفظ به ولا تشاركه.`;
-  document.getElementById('gate-form').innerHTML = `<form id="gate-f" class="space-y-3">
-    <input id="gate-pin" type="password" inputmode="numeric" maxlength="8" dir="ltr" class="field text-center text-xl tracking-[0.5em]" placeholder="••••" autocomplete="off" aria-label="رمز الدخول">
-    <div id="gate-err" class="text-sm font-semibold text-rose-700 hidden"></div>
-    <button class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl py-3 transition-colors">${exists ? 'دخول' : 'إنشاء الرمز والدخول'}</button></form>`;
-  document.getElementById('gate-pin').focus();
-  document.getElementById('gate-f').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const pin = document.getElementById('gate-pin').value.trim();
-    const err = document.getElementById('gate-err');
-    try {
-      const r = await api(exists ? '/staff/login' : '/staff/setup', { method: 'POST', body: { role, pin } });
-      setToken(role, r.token);
-      onReady();
-    } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); }
-  });
 }
 
 function logoutBtn(role) {
@@ -96,7 +89,7 @@ function startReception(el) {
   q('#rc-refresh').onclick = () => loadRec(el, true);
   el.addEventListener('click', (e) => {
     const lo = e.target.closest('[data-logout]');
-    if (lo) { setToken('reception', null); mountReception(el); return; }
+    if (lo) { logoutUser(); toast('تم تسجيل الخروج', 'ok'); location.hash = '#/'; return; }
     const b = e.target.closest('[data-act]');
     if (b) doAction(el, b.dataset.act, b.dataset.ref);
   });
@@ -223,7 +216,19 @@ export function mountDoctor(el) {
 }
 
 function startDoctor(el) {
+  const u = currentUser();
   dr.date = algiersNow().date;
+  if (!u || !u.doctorId) {
+    el.innerHTML = `<div class="max-w-md mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 text-center mt-6">
+      <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-4"><i data-lucide="stethoscope" class="w-7 h-7"></i></div>
+      <h2 class="text-xl font-extrabold">حسابك غير مربوط بطبيب</h2>
+      <p class="text-sm text-slate-500 mt-2 leading-relaxed">عند إنشاء حساب الطبيب يجب اختيار اسمك من قائمة الأطباء. أعد إنشاء الحساب واختر اسمك، أو راجع مدير العيادة.</p>
+      <a href="#/register" class="inline-block mt-5 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl px-6 py-3 transition-colors">إنشاء حساب جديد</a></div>`;
+    refreshIcons();
+    return;
+  }
+  dr.doctor = u.doctorId;
+  const me = doctorById(dr.doctor);
   el.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <div><h1 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="stethoscope" class="w-6 h-6 text-brand-700"></i> عرض الطبيب</h1>
@@ -236,17 +241,15 @@ function startDoctor(el) {
       </div>
     </div>
     <div class="flex items-center gap-3 mb-5 flex-wrap">
-      <label class="flex items-center gap-2 text-sm font-bold">الطبيب
-        <select id="dr-doc" class="field !w-auto min-w-[240px]">${DOCTORS.map((d) => `<option value="${d.id}" ${d.id === dr.doctor ? 'selected' : ''}>${d.name} — ${d.spec}</option>`).join('')}</select></label>
-      <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 bg-slate-100 rounded-full px-3 py-1.5"><i data-lucide="eye" class="w-3.5 h-3.5"></i> للقراءة فقط — المرضى المؤكَّدون</span>
+      <span class="inline-flex items-center gap-2 text-sm font-bold bg-brand-50 text-brand-800 border border-brand-200 rounded-full px-4 py-2"><i data-lucide="${me.icon}" class="w-4 h-4"></i> ${me.name} — ${me.spec}</span>
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 bg-slate-100 rounded-full px-3 py-1.5"><i data-lucide="eye" class="w-3.5 h-3.5"></i> للقراءة فقط — مرضاك المؤكَّدون</span>
     </div>
     <div id="dr-list" class="space-y-3"></div>`;
   const q = (s) => el.querySelector(s);
   q('#dr-prev').onclick = () => { dr.date = addDays(dr.date, -1); loadDr(el); };
   q('#dr-next').onclick = () => { dr.date = addDays(dr.date, 1); loadDr(el); };
   q('#dr-today').onclick = () => { dr.date = algiersNow().date; loadDr(el); };
-  q('#dr-doc').onchange = (e) => { dr.doctor = e.target.value; loadDr(el); };
-  el.addEventListener('click', (e) => { if (e.target.closest('[data-logout]')) { setToken('doctor', null); mountDoctor(el); } });
+  el.addEventListener('click', (e) => { if (e.target.closest('[data-logout]')) { logoutUser(); toast('تم تسجيل الخروج', 'ok'); location.hash = '#/'; } });
   loadDr(el);
   poll = setInterval(() => loadDr(el, true), 15000);
 }

@@ -1,4 +1,4 @@
-import { refreshIcons, DOCTORS } from './util.js';
+import { refreshIcons, DOCTORS, loadDoctors } from './util.js';
 import { initMusic } from './music.js';
 import { initBooking } from './booking.js';
 import { mountReception, mountDoctor, unmountStaff } from './staff.js';
@@ -97,9 +97,11 @@ document.addEventListener('click', (e) => {
 
 window.addEventListener('hashchange', route);
 
-renderDoctorsGrid();
-initCarousel();
-initBooking();
-initMusic();
-route();
-refreshIcons();
+loadDoctors().finally(() => {
+  renderDoctorsGrid();
+  initCarousel();
+  initBooking();
+  initMusic();
+  route();
+  refreshIcons();
+});

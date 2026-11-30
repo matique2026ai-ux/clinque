@@ -2,7 +2,7 @@ import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide@latest/+
 
 export const refreshIcons = () => createIcons({ icons });
 
-export const DOCTORS = [
+export let DOCTORS = [
   { id: 'd1', name: 'د. أمينة بوزيد', spec: 'الطب العام', icon: 'stethoscope' },
   { id: 'd2', name: 'د. كريم بن عيسى', spec: 'طب الأطفال', icon: 'baby' },
   { id: 'd3', name: 'د. ليلى مرابط', spec: 'أمراض النساء والتوليد', icon: 'heart-handshake' },
@@ -10,7 +10,8 @@ export const DOCTORS = [
   { id: 'd5', name: 'د. سمير بلعيد', spec: 'الطب الباطني والسكري', icon: 'activity' },
   { id: 'd6', name: 'د. نور الهدى قاسمي', spec: 'الأمراض الجلدية', icon: 'scan-face' },
 ];
-export const doctorById = (id) => DOCTORS.find((d) => d.id === id) || DOCTORS[0];
+export let ALL_DOCTORS = [...DOCTORS];
+export const doctorById = (id) => ALL_DOCTORS.find((d) => d.id === id) || DOCTORS[0] || ALL_DOCTORS[0];
 
 const pad = (n) => String(n).padStart(2, '0');
 export const TIMES = [];
@@ -83,11 +84,10 @@ async function sha256(text) {
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-const DOCTOR_IDS = DOCTORS.map((d) => d.id);
 const BOOKING_TYPES = ['عام', 'متابعة'];
 
 function checkSlot(doctor, date, time) {
-  if (!DOCTOR_IDS.includes(doctor)) return 'الطبيب غير صالح';
+  if (!DOCTORS.some((d) => d.id === doctor)) return 'الطبيب غير صالح';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return 'التاريخ غير صالح';
   if (!TIMES.includes(time)) return 'الوقت غير صالح';
   const now = algiersNow();
@@ -127,6 +127,18 @@ async function sbNewSession(role) {
 }
 
 const rowToBooking = (r) => r.data;
+
+// قائمة الأطباء تُقرأ من قاعدة البيانات (تُدار من لوحة المدير)
+export async function loadDoctors() {
+  try {
+    const rows = await sb('doctors?select=id,name,spec,icon,active,sort&order=sort.asc');
+    if (rows && rows.length) {
+      ALL_DOCTORS = rows;
+      DOCTORS = rows.filter((d) => d.active !== false);
+    }
+  } catch (e) { /* تبقى القائمة الافتراضية عند تعذر الاتصال */ }
+  return DOCTORS;
+}
 
 // نفس واجهة api() القديمة، تُترجم الآن إلى Supabase
 export async function api(path, { method = 'GET', body, token } = {}) {
