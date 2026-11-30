@@ -28,17 +28,22 @@ img { max-width: 100%; }
 @keyframes bounceDown { 0%, 100% { transform: translateY(0); opacity: .9 } 50% { transform: translateY(8px); opacity: .5 } }
 .scroll-hint { animation: bounceDown 1.8s ease-in-out infinite; }
 .btn-shine { position: relative; overflow: hidden; }
-.btn-shine::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; inset-inline-start: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg); transition: inset-inline-start .6s ease; }
-.btn-shine:hover::after { inset-inline-start: 130%; }
+.btn-shine::after, #submit-booking::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: translateX(-170%) skewX(-18deg); animation: shineSweep 4.5s ease-in-out infinite; pointer-events: none; }
+#submit-booking { position: relative; overflow: hidden; }
+@keyframes shineSweep { 0% { transform: translateX(-170%) skewX(-18deg); } 24%, 100% { transform: translateX(370%) skewX(-18deg); } }
 
 /* ---------- الظهور عند التمرير ---------- */
-.rv { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.22, .8, .3, 1), transform .8s cubic-bezier(.22, .8, .3, 1); }
-.rv.in { opacity: 1; transform: none; }
-.rv-d1 { transition-delay: .08s } .rv-d2 { transition-delay: .16s } .rv-d3 { transition-delay: .24s } .rv-d4 { transition-delay: .32s }
+.rv { opacity: 0; transform: translateY(34px); filter: blur(5px); transition: opacity 1s cubic-bezier(.22, .8, .3, 1), transform 1s cubic-bezier(.22, .8, .3, 1), filter 1s cubic-bezier(.22, .8, .3, 1); }
+.rv.in { opacity: 1; transform: none; filter: blur(0); }
+.rv-d1 { transition-delay: .1s } .rv-d2 { transition-delay: .2s } .rv-d3 { transition-delay: .3s } .rv-d4 { transition-delay: .4s }
 
 /* ---------- بطاقات ---------- */
-.lift { transition: transform .35s cubic-bezier(.22, .8, .3, 1), box-shadow .35s, border-color .35s; }
+.lift { position: relative; overflow: hidden; transition: transform .35s cubic-bezier(.22, .8, .3, 1), box-shadow .35s, border-color .35s; }
 .lift:hover { transform: translateY(-5px); box-shadow: 0 18px 38px -18px rgba(15, 118, 110, .35); border-color: rgba(201, 162, 39, .75); }
+.lift::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, transparent, rgba(15, 118, 110, .07), rgba(201, 162, 39, .10), transparent); transform: translateX(-180%) skewX(-18deg); transition: transform .7s ease; pointer-events: none; }
+.lift:hover::after { transform: translateX(320%) skewX(-18deg); }
+.lift:hover .icon-tile, .lift:hover .icon-tile-gold, .lift:hover .ring-grad > div { animation: iconWiggle .55s ease; }
+@keyframes iconWiggle { 0% { transform: rotate(0deg) scale(1); } 30% { transform: rotate(-6deg) scale(1.08); } 60% { transform: rotate(5deg) scale(1.05); } 100% { transform: rotate(0deg) scale(1); } }
 .icon-tile { background: linear-gradient(135deg, #0f766e, #0ea5e9); color: #fff; box-shadow: 0 10px 22px -10px rgba(13, 148, 136, .55); }
 .ring-grad { background: linear-gradient(135deg, #14b8a6, #0ea5e9); padding: 2px; border-radius: 1.1rem; }
 .ring-grad > div { border-radius: 1rem; }
@@ -60,15 +65,73 @@ input[type=range] { accent-color: #0f766e; }
 @keyframes pulseGold { 0%, 100% { box-shadow: 0 0 0 0 rgba(201, 162, 39, .45); } 70% { box-shadow: 0 0 0 10px rgba(201, 162, 39, 0); } }
 .pulse-gold { animation: pulseGold 2.4s ease-out infinite; }
 
-/* ---------- بطاقات زجاجية عائمة ---------- */
-@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-.floaty { animation: floaty 5.5s ease-in-out infinite; }
-.floaty-d { animation-delay: 1.8s; }
-
 /* ---------- بلاطة ذهبية ---------- */
 .icon-tile-gold { background: linear-gradient(135deg, #c9a227, #e7ce8b); color: #3f3205; box-shadow: 0 10px 22px -10px rgba(201, 162, 39, .55); }
 
+/* ---------- خط القلب الحي (ECG) ---------- */
+.ecg-hero { position: absolute; inset-inline: 0; bottom: 0; height: 88px; pointer-events: none; }
+.ecg-draw { stroke-dasharray: 14 86; animation: ecgTravel 11s linear infinite; }
+.ecg-draw-slow { stroke-dasharray: 18 82; animation: ecgTravel 13s linear infinite; }
+@keyframes ecgTravel { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+
+/* ---------- نبض القلب ---------- */
+.heartbeat { display: inline-flex; animation: heartbeat 1.2s ease-in-out infinite; will-change: transform; }
+.heartbeat svg { fill: currentColor; }
+@keyframes heartbeat { 0%, 48%, 100% { transform: scale(1); } 12% { transform: scale(1.22); } 24% { transform: scale(1); } 36% { transform: scale(1.14); } }
+
+/* ---------- الطبقة المحيطية العائمة ---------- */
+.ambient-layer { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.amb { position: absolute; will-change: transform; animation: ambFloat 16s ease-in-out infinite; }
+@keyframes ambFloat { 0%, 100% { transform: translate3d(0, 14px, 0) rotate(0deg); } 50% { transform: translate3d(10px, -16px, 0) rotate(8deg); } }
+.amb-ecg { width: 540px; max-width: 80vw; color: rgba(15, 118, 110, .12); }
+
+/* ---------- مشهد الدخول / التسجيل ---------- */
+.auth-scene { position: relative; }
+.auth-blob { position: absolute; border-radius: 9999px; filter: blur(48px); pointer-events: none; }
+.auth-blob-a { width: 250px; height: 250px; background: rgba(20, 184, 166, .38); top: -56px; inset-inline-start: -64px; animation: drift 12s ease-in-out infinite alternate; }
+.auth-blob-b { width: 210px; height: 210px; background: rgba(201, 162, 39, .30); bottom: -48px; inset-inline-end: -56px; animation: drift 15s ease-in-out infinite alternate-reverse; }
+.auth-card { position: relative; z-index: 1; animation: cardIn .65s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(20px) scale(.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.auth-ecg { position: absolute; top: 5px; left: 14px; right: 14px; height: 24px; width: calc(100% - 28px); pointer-events: none; }
+.auth-p { position: absolute; bottom: 10px; z-index: 0; opacity: 0; pointer-events: none; will-change: transform, opacity; animation: pRise 9s ease-in infinite; }
+@keyframes pRise { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 12% { opacity: .8; } 68% { opacity: .45; } 100% { transform: translateY(var(--rise, -360px)) rotate(26deg); opacity: 0; } }
+
+/* ---------- خطوات الحجز: تنفّس رقم الخطوة الحالية ---------- */
+@keyframes stepBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+#booking-root .space-y-5 > div:not(:has(> div:first-child > span.bg-brand-700)) > div:first-child > span:first-child { animation: stepBreathe 2.6s ease-in-out infinite; will-change: transform; }
+#booking-root .space-y-5 > div:not(:has(> div:first-child > span.bg-brand-700)) ~ div > div:first-child > span:first-child { animation: none; }
+
+/* ---------- رمز QR للحضور ---------- */
+.qr-box svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- طباعة الوصفة (من ملف المريض المحلي) ---------- */
+#print-area { display: none; }
+.rx-sheet { font-family: 'Cairo', sans-serif; color: #0f172a; }
+.rx-head { text-align: center; }
+.rx-brand { font-size: 22px; font-weight: 800; color: #0f766e; }
+.rx-doc { font-size: 17px; font-weight: 800; margin-top: 2px; }
+.rx-spec { font-size: 13px; color: #334155; }
+.rx-meta { font-size: 11.5px; color: #475569; margin-top: 2px; }
+.rx-line { border-top: 2px solid #0f766e; margin: 10px 0; }
+.rx-patient { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.rx-title { text-align: center; font-weight: 800; font-size: 15px; margin: 12px 0 8px; text-decoration: underline; }
+.rx-items { font-size: 13.5px; line-height: 2; }
+.rx-num { font-weight: 800; }
+.rx-note { color: #475569; }
+.rx-advice { margin-top: 12px; font-size: 12.5px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
+.rx-sign { margin-top: 42px; display: flex; justify-content: flex-end; font-size: 12px; color: #334155; }
+@media print {
+  body > *:not(#print-area) { display: none !important; }
+  #print-area { display: block !important; }
+  @page { size: A5 portrait; margin: 10mm; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .slide.active, .aurora-a, .aurora-b, .scroll-hint, .eq span, .marquee-track, .floaty, .pulse-gold { animation: none; }
-  .rv { opacity: 1; transform: none; transition: none; }
+  .slide.active, .aurora-a, .aurora-b, .scroll-hint, .eq span, .marquee-track, .pulse-gold, .heartbeat, .amb, .auth-blob-a, .auth-blob-b, .auth-p, .btn-shine::after, #submit-booking::after, #booking-root .space-y-5 > div > div:first-child > span:first-child { animation: none; }
+  .auth-card { animation: none; }
+  .ecg-draw, .ecg-draw-slow { animation: none; stroke-dasharray: none; opacity: .55; }
+  .ecg-dot { display: none; }
+  .lift::after { display: none; }
+  .lift:hover .icon-tile, .lift:hover .icon-tile-gold, .lift:hover .ring-grad > div { animation: none; }
+  .rv { opacity: 1; transform: none; filter: none; transition: none; }
 }

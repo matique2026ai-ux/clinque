@@ -1,8 +1,7 @@
 {
   "name": "clinique-echifa-puter",
   "version": "1.0.0",
-  "description": "This project was built with [AI Builder by Puter](https://builder.puter.com/?utm_source=puter-readme&utm_medium=readme&utm_campaign=created-with-puter).",
-  "main": "index.js",
+  "description": "دقّة — Daqqa · منصة حجز مواعيد العيادات (واجهة ثابتة HTML/CSS/JS مع قاعدة Supabase).",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },

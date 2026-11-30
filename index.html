@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>عيادة الشفاء — سطيف | حجز المواعيد</title>
-<meta name="description" content="عيادة الشفاء بسطيف: احجز موعدك مع أطباء في كل الاختصاصات بسهولة. من السبت إلى الخميس، 08:00 – 17:00. منصة حجز مواعيد العيادات لكل ولايات الجزائر.">
+<title data-i18n="دقّة — سطيف | حجز المواعيد">دقّة — سطيف | حجز المواعيد</title>
+<meta name="description" content="دقّة — منصة حجز المواعيد الطبية: احجز موعدك مع أطباء في كل الاختصاصات بسهولة. من السبت إلى الخميس، 08:00 – 17:00. منصة حجز مواعيد العيادات لكل ولايات الجزائر.">
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,89 +16,110 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="عيادة الشفاء">
+<meta name="apple-mobile-web-app-title" content="دقّة">
 </head>
 <body class="min-h-screen">
 
+<!-- طبقة محيطية عائمة (زخرفة) -->
+<div class="ambient-layer" aria-hidden="true">
+  <svg class="amb amb-ecg" style="top:8%; inset-inline-end:-90px; animation-duration:26s; animation-delay:-8s" viewBox="0 0 600 60" fill="none" aria-hidden="true"><path d="M0,34 C60,34 80,26 120,26 C160,26 180,34 240,34 C300,34 320,27 360,27 C400,27 420,34 480,34 C530,34 560,34 600,34" stroke="currentColor" stroke-width="2"></path></svg>
+</div>
+
 <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
-  <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-    <a href="#/" class="flex items-center gap-2.5 shrink-0">
-      <img src="icon.svg" alt="" class="w-9 h-9 rounded-xl">
+  <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
+    <a href="#/" class="flex items-center gap-2 shrink-0 min-w-0">
+      <img src="icon.svg" alt="" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl">
       <div class="leading-tight">
-        <div class="font-extrabold text-brand-800 text-[15px]">عيادة الشفاء</div>
-        <div class="text-[11px] text-slate-500 font-medium">سطيف — Clinique Echifa</div>
+        <div class="font-extrabold text-brand-800 text-sm sm:text-[15px] whitespace-nowrap" data-i18n="دقّة">دقّة</div>
+        <div class="hidden sm:block text-[11px] text-slate-500 font-medium" data-i18n="سطيف — Daqqa">سطيف — Daqqa</div>
       </div>
     </a>
     <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-slate-600">
-      <a href="#/" data-scroll="booking" class="px-3 py-2 rounded-lg hover:bg-slate-100">حجز موعد</a>
-      <a href="#/" data-scroll="services" class="px-3 py-2 rounded-lg hover:bg-slate-100">الخدمات</a>
-      <a href="#/" data-scroll="doctors" class="px-3 py-2 rounded-lg hover:bg-slate-100">الأطباء</a>
-      <a href="#/" data-scroll="hours" class="px-3 py-2 rounded-lg hover:bg-slate-100">ساعات العمل</a>
+      <a href="#/" data-scroll="booking" class="px-3 py-2 rounded-lg hover:bg-slate-100" data-i18n="حجز موعد">حجز موعد</a>
+      <a href="#/" data-scroll="services" class="px-3 py-2 rounded-lg hover:bg-slate-100" data-i18n="الخدمات">الخدمات</a>
+      <a href="#/" data-scroll="delivery" class="px-3 py-2 rounded-lg hover:bg-slate-100" data-i18n="التوصيل">التوصيل</a>
+      <a href="#/" data-scroll="doctors" class="px-3 py-2 rounded-lg hover:bg-slate-100" data-i18n="الأطباء">الأطباء</a>
+      <a href="#/" data-scroll="hours" class="px-3 py-2 rounded-lg hover:bg-slate-100" data-i18n="ساعات العمل">ساعات العمل</a>
     </nav>
     <div class="flex items-center gap-2">
-      <a id="nav-staff-home" href="#/" class="hidden items-center gap-1.5 text-sm font-semibold text-slate-600 px-3 py-2 rounded-lg hover:bg-slate-100"><i data-lucide="arrow-right" class="w-4 h-4"></i> الرئيسية</a>
-      <a id="nav-auth" href="#/auth" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 px-3 py-2 rounded-lg hover:bg-slate-100"><i data-lucide="log-in" class="w-4 h-4"></i> دخول</a>
-      <a id="nav-account" href="#/account" class="hidden items-center gap-1.5 text-sm font-bold text-brand-700 px-3 py-2 rounded-lg hover:bg-brand-50"><i data-lucide="user" class="w-4 h-4"></i> حسابي</a>
-      <a href="#/" data-scroll="booking" class="btn-shine inline-flex items-center gap-1.5 whitespace-nowrap bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-3.5 sm:px-4 py-2.5 rounded-xl transition-colors"><i data-lucide="calendar-plus" class="w-4 h-4"></i> احجز الآن</a>
+      <select id="lang-sel" class="w-auto text-xs font-bold border border-slate-200 rounded-lg px-1.5 py-2 bg-white text-slate-600" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
+      <a id="nav-staff-home" href="#/" class="hidden items-center gap-1.5 text-sm font-semibold text-slate-600 px-3 py-2 rounded-lg hover:bg-slate-100"><i data-lucide="arrow-right" class="w-4 h-4"></i> <span data-i18n="الرئيسية">الرئيسية</span></a>
+      <a id="nav-auth" href="#/auth" class="inline-flex items-center gap-1.5 text-[13px] sm:text-sm font-bold text-slate-600 px-2 sm:px-3 py-2 rounded-lg hover:bg-slate-100"><i data-lucide="log-in" class="w-4 h-4"></i> <span data-i18n="دخول">دخول</span></a>
+      <a id="nav-account" href="#/account" class="hidden items-center gap-1.5 text-sm font-bold text-brand-700 px-3 py-2 rounded-lg hover:bg-brand-50"><i data-lucide="user" class="w-4 h-4"></i> <span data-i18n="حسابي">حسابي</span></a>
+      <a href="#/" data-scroll="booking" class="btn-shine shrink-0 inline-flex items-center gap-1.5 whitespace-nowrap bg-brand-700 hover:bg-brand-800 text-white text-[13px] sm:text-sm font-bold px-3 sm:px-4 py-2.5 rounded-xl transition-colors"><i data-lucide="calendar-plus" class="w-4 h-4"></i> <span data-i18n="احجز الآن">احجز الآن</span></a>
     </div>
   </div>
 </header>
 
 <!-- ================= الصفحة الرئيسية ================= -->
 <div id="view-home">
-  <section class="relative min-h-[92svh] flex flex-col overflow-hidden bg-brand-900" aria-label="صور العيادة">
+  <section class="relative min-h-[92svh] flex flex-col overflow-hidden bg-brand-900" aria-label="صور العيادة" data-i18n-aria="صور العيادة">
     <div id="slides" class="absolute inset-0">
       <video class="slide active absolute inset-0 w-full h-full object-cover" src="assets/hero.mp4" poster="assets/reception.jpg" autoplay muted loop playsinline data-label="الاستقبال"></video>
-      <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/reception.jpg" alt="مكتب الاستقبال في العيادة" data-label="الاستقبال">
-      <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/exam.jpg" alt="غرفة الفحص" data-label="غرفة الفحص">
-      <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/doctor.jpg" alt="طبيب مع مريض" data-label="الطبيب والمريض">
-      <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/waiting.jpg" alt="قاعة الانتظار" data-label="قاعة الانتظار">
+      <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/reception.jpg" alt="مكتب الاستقبال في العيادة" data-i18n-alt="مكتب الاستقبال في العيادة" data-label="الاستقبال">
+      <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/exam.jpg" alt="غرفة الفحص" data-i18n-alt="غرفة الفحص" data-label="غرفة الفحص">
+      <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/doctor.jpg" alt="طبيب مع مريض" data-i18n-alt="طبيب مع مريض" data-label="الطبيب والمريض">
+      <img class="slide absolute inset-0 w-full h-full object-cover" src="assets/waiting.jpg" alt="قاعة الانتظار" data-i18n-alt="قاعة الانتظار" data-label="قاعة الانتظار">
     </div>
     <div class="absolute inset-0 bg-gradient-to-b from-brand-900/80 via-brand-900/45 to-brand-900/85"></div>
     <div class="aurora aurora-a"></div>
     <div class="aurora aurora-b"></div>
 
-    <div class="floaty hidden lg:flex absolute z-10 top-32 inset-inline-start-12 glass glass-gold rounded-2xl px-4 py-3 items-center gap-3 text-white">
-      <span class="w-9 h-9 rounded-xl bg-gold-500/90 flex items-center justify-center shrink-0"><i data-lucide="calendar-check" class="w-5 h-5 text-white"></i></span>
-      <span class="leading-tight text-start"><span class="block font-extrabold text-sm">حجز في دقائق</span><span class="block text-xs text-white/80 font-semibold">بلا حساب، بلا انتظار</span></span>
-    </div>
-    <div class="floaty floaty-d hidden lg:flex absolute z-10 bottom-36 inset-inline-end-12 glass glass-gold rounded-2xl px-4 py-3 items-center gap-3 text-white">
-      <span class="w-9 h-9 rounded-xl bg-brand-500/90 flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5 text-white"></i></span>
-      <span class="leading-tight text-start"><span class="block font-extrabold text-sm">تأكيد من الاستقبال</span><span class="block text-xs text-white/80 font-semibold">وتتبّع برقم المرجع</span></span>
+    <div class="ecg-hero" aria-hidden="true">
+      <svg viewBox="0 0 1200 90" preserveAspectRatio="none" class="block w-full h-full">
+        <defs>
+          <filter id="ecgGlow" x="-40%" y="-120%" width="180%" height="340%">
+            <feGaussianBlur stdDeviation="3" result="b"></feGaussianBlur>
+            <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+          </filter>
+        </defs>
+        <path id="ecgHeroPath" d="M0,54 C50,54 70,42 110,42 C150,42 170,54 220,54 C270,54 290,45 330,45 C370,45 390,54 440,54 C490,54 510,42 550,42 C590,42 610,54 660,54 C710,54 730,45 770,45 C810,45 830,54 880,54 C930,54 950,42 990,42 C1030,42 1050,54 1100,54 L1200,54" fill="none" stroke="rgba(231,206,139,.16)" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+        <path class="ecg-draw" d="M0,54 C50,54 70,42 110,42 C150,42 170,54 220,54 C270,54 290,45 330,45 C370,45 390,54 440,54 C490,54 510,42 550,42 C590,42 610,54 660,54 C710,54 730,45 770,45 C810,45 830,54 880,54 C930,54 950,42 990,42 C1030,42 1050,54 1100,54 L1200,54" pathLength="100" fill="none" stroke="#d9b45b" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" filter="url(#ecgGlow)"></path>
+        <g class="ecg-dot" filter="url(#ecgGlow)">
+          <circle r="5" fill="rgba(217,180,91,.28)"></circle>
+          <circle r="2.2" fill="#f3dfa0"></circle>
+          <animateMotion dur="11s" repeatCount="indefinite" begin="-1.54s"><mpath href="#ecgHeroPath"></mpath></animateMotion>
+        </g>
+      </svg>
     </div>
 
     <div class="relative flex-1 w-full max-w-6xl mx-auto px-4 flex flex-col items-center justify-center text-center text-white py-16">
-      <span class="rv inline-flex items-center gap-1.5 glass rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold mb-6"><i data-lucide="map-pin" class="w-4 h-4"></i> سطيف، الجزائر — منصة مواعيد لكل ولايات الوطن</span>
-      <h1 class="rv rv-d1 text-[42px] leading-[1.15] sm:text-6xl lg:text-7xl font-black">عيادة الشفاء<br><span class="grad-text">صحّتك تبدأ بموعد</span></h1>
-      <p class="rv rv-d2 mt-5 max-w-xl text-white/90 text-base sm:text-lg font-medium leading-relaxed">رعاية طبية متكاملة بأيدي نخبة من الأطباء، واحجز موعدك في دقائق — دون طوابير، دون عناء انتظار.</p>
+      <span class="rv inline-flex items-center gap-1.5 glass rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold mb-6"><i data-lucide="map-pin" class="w-4 h-4"></i> <span data-i18n="سطيف، الجزائر — منصة مواعيد لكل ولايات الوطن">سطيف، الجزائر — منصة مواعيد لكل ولايات الوطن</span></span>
+      <h1 class="rv rv-d1 text-[42px] leading-[1.15] sm:text-6xl lg:text-7xl font-black"><span data-i18n="دقّة">دقّة</span><br><span class="grad-text" data-i18n="صحّتك تبدأ بموعد">صحّتك تبدأ بموعد</span></h1>
+      <p class="rv rv-d2 mt-5 max-w-xl text-white/90 text-base sm:text-lg font-medium leading-relaxed" data-i18n="رعاية طبية متكاملة بأيدي نخبة من الأطباء، واحجز موعدك في دقائق — دون طوابير، دون عناء انتظار.">رعاية طبية متكاملة بأيدي نخبة من الأطباء، واحجز موعدك في دقائق — دون طوابير، دون عناء انتظار.</p>
       <div class="rv rv-d3 mt-9 flex flex-wrap items-center justify-center gap-3">
-        <a href="#/" data-scroll="booking" class="btn-shine pulse-gold inline-flex items-center gap-2 bg-white text-brand-800 hover:bg-brand-50 font-extrabold px-8 py-4 rounded-2xl transition-colors text-base"><i data-lucide="calendar-plus" class="w-5 h-5"></i> احجز موعدك الآن</a>
-        <a href="#/reception" class="glass inline-flex items-center gap-2 text-white hover:bg-white/20 font-bold px-6 py-4 rounded-2xl transition-colors"><i data-lucide="concierge-bell" class="w-5 h-5"></i> الاستقبال</a>
-        <a href="#/doctor" class="glass inline-flex items-center gap-2 text-white hover:bg-white/20 font-bold px-6 py-4 rounded-2xl transition-colors"><i data-lucide="stethoscope" class="w-5 h-5"></i> الطبيب</a>
+        <a href="#/" data-scroll="booking" class="btn-shine pulse-gold inline-flex items-center gap-2 bg-white text-brand-800 hover:bg-brand-50 font-extrabold px-8 py-4 rounded-2xl transition-colors text-base"><i data-lucide="calendar-plus" class="w-5 h-5"></i> <span data-i18n="احجز موعدك الآن">احجز موعدك الآن</span></a>
       </div>
       <div class="rv rv-d4 mt-11 glass glass-gold rounded-3xl px-6 sm:px-9 py-5 grid grid-cols-2 sm:grid-cols-4 gap-x-10 gap-y-4">
-        <div><div class="text-3xl font-black text-gold-300"><span data-count="24">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5">طبيبًا في كل الاختصاصات</div></div>
-        <div><div class="text-3xl font-black text-gold-300"><span data-count="4">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5">خطوات للحجز</div></div>
-        <div><div class="text-3xl font-black text-gold-300"><span data-count="6">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5">أيام عمل أسبوعيًا</div></div>
-        <div><div class="text-3xl font-black text-gold-300"><span data-count="58">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5">ولاية تصلها المنصة</div></div>
+        <div><div class="text-3xl font-black text-gold-300"><span data-count="24">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5" data-i18n="طبيبًا في كل الاختصاصات">طبيبًا في كل الاختصاصات</div></div>
+        <div><div class="text-3xl font-black text-gold-300"><span data-count="4">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5" data-i18n="خطوات للحجز">خطوات للحجز</div></div>
+        <div><div class="text-3xl font-black text-gold-300"><span data-count="6">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5" data-i18n="أيام عمل أسبوعيًا">أيام عمل أسبوعيًا</div></div>
+        <div><div class="text-3xl font-black text-gold-300"><span data-count="58">0</span></div><div class="text-xs font-bold text-white/80 mt-0.5" data-i18n="ولاية مفتوحة لانضمام العيادات">ولاية مفتوحة لانضمام العيادات</div></div>
       </div>
       <div class="scroll-hint mt-10 text-white/85"><i data-lucide="chevrons-down" class="w-6 h-6"></i></div>
     </div>
 
+    <div class="relative">
+      <div class="max-w-6xl mx-auto px-4 border-t border-white/15 pt-3 pb-1 flex items-center justify-center gap-2 text-white/85 text-xs sm:text-sm font-semibold">
+        <i data-lucide="clock" class="w-4 h-4 text-gold-300"></i>
+        <span data-i18n="أوقات العمل: السبت – الخميس · 08:00 – 17:00 · الجمعة مغلق">أوقات العمل: السبت – الخميس · 08:00 – 17:00 · الجمعة مغلق</span>
+      </div>
+    </div>
+
     <div class="relative pb-5">
       <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
-        <div class="flex items-center gap-2 text-white/90 text-sm font-semibold"><i data-lucide="image" class="w-4 h-4"></i><span id="slide-label">الاستقبال</span></div>
+        <div class="flex items-center gap-2 text-white/90 text-sm font-semibold"><i data-lucide="image" class="w-4 h-4"></i><span id="slide-label" data-i18n="الاستقبال">الاستقبال</span></div>
         <div class="flex items-center gap-2" id="dots"></div>
         <div class="flex items-center gap-1.5">
-          <button id="slide-next" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center" aria-label="الصورة التالية"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
-          <button id="slide-prev" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center" aria-label="الصورة السابقة"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+          <button id="slide-next" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center" aria-label="الصورة التالية" data-i18n-aria="الصورة التالية"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+          <button id="slide-prev" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center" aria-label="الصورة السابقة" data-i18n-aria="الصورة السابقة"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
         </div>
       </div>
     </div>
   </section>
 
   <div class="marquee bg-brand-900 border-y border-gold-500/30 py-3.5 text-white" aria-hidden="true">
-    <div class="marquee-track"><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب عام</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب الأطفال</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">نساء وتوليد</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">قلب وشرايين</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الطب الباطني</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الأمراض الجلدية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">السكري والغدد الصماء</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب العيون</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">أنف وأذن وحنجرة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">جراحة العظام والمفاصل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب الأسنان</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">تقويم الأسنان</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الأمراض العصبية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الطب النفسي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الكلى والمسالك البولية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الجهاز الهضمي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الأمراض الصدرية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الجراحة العامة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الأشعة والتصوير الطبي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الروماتيزم وآلام المفاصل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الحساسية والمناعة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الطب الفيزيائي والتأهيل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب الأسرة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">التخدير والإنعاش</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب عام</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب الأطفال</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">نساء وتوليد</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">قلب وشرايين</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الطب الباطني</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الأمراض الجلدية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">السكري والغدد الصماء</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب العيون</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">أنف وأذن وحنجرة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">جراحة العظام والمفاصل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب الأسنان</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">تقويم الأسنان</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الأمراض العصبية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الطب النفسي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الكلى والمسالك البولية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الجهاز الهضمي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الأمراض الصدرية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الجراحة العامة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الأشعة والتصوير الطبي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الروماتيزم وآلام المفاصل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الحساسية والمناعة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">الطب الفيزيائي والتأهيل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">طب الأسرة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base">التخدير والإنعاش</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span></div>
+    <div class="marquee-track"><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الطب العام">الطب العام</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="طب الأطفال">طب الأطفال</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض النساء والتوليد">أمراض النساء والتوليد</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض القلب والشرايين">أمراض القلب والشرايين</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الطب الباطني">الطب الباطني</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الأمراض الجلدية">الأمراض الجلدية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="السكري والغدد الصماء">السكري والغدد الصماء</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="طب العيون">طب العيون</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الأنف والأذن والحنجرة">الأنف والأذن والحنجرة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="جراحة العظام والمفاصل">جراحة العظام والمفاصل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="طب الأسنان">طب الأسنان</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="تقويم الأسنان">تقويم الأسنان</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الأمراض العصبية">الأمراض العصبية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الطب النفسي">الطب النفسي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض الكلى والمسالك البولية">أمراض الكلى والمسالك البولية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض الجهاز الهضمي">أمراض الجهاز الهضمي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض الرئة والصدر">أمراض الرئة والصدر</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الجراحة العامة">الجراحة العامة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الأشعة والتصوير الطبي">الأشعة والتصوير الطبي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الروماتيزم وآلام المفاصل">الروماتيزم وآلام المفاصل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الحساسية والمناعة">الحساسية والمناعة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الطب الفيزيائي وإعادة التأهيل">الطب الفيزيائي وإعادة التأهيل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="طب الأسرة">طب الأسرة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="التخدير والإنعاش">التخدير والإنعاش</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الطب العام">الطب العام</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="طب الأطفال">طب الأطفال</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض النساء والتوليد">أمراض النساء والتوليد</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض القلب والشرايين">أمراض القلب والشرايين</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الطب الباطني">الطب الباطني</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الأمراض الجلدية">الأمراض الجلدية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="السكري والغدد الصماء">السكري والغدد الصماء</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="طب العيون">طب العيون</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الأنف والأذن والحنجرة">الأنف والأذن والحنجرة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="جراحة العظام والمفاصل">جراحة العظام والمفاصل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="طب الأسنان">طب الأسنان</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="تقويم الأسنان">تقويم الأسنان</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الأمراض العصبية">الأمراض العصبية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الطب النفسي">الطب النفسي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض الكلى والمسالك البولية">أمراض الكلى والمسالك البولية</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض الجهاز الهضمي">أمراض الجهاز الهضمي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="أمراض الرئة والصدر">أمراض الرئة والصدر</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الجراحة العامة">الجراحة العامة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الأشعة والتصوير الطبي">الأشعة والتصوير الطبي</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الروماتيزم وآلام المفاصل">الروماتيزم وآلام المفاصل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الحساسية والمناعة">الحساسية والمناعة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="الطب الفيزيائي وإعادة التأهيل">الطب الفيزيائي وإعادة التأهيل</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="طب الأسرة">طب الأسرة</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span><span class="flex items-center shrink-0"><span class="px-5 font-bold text-sm sm:text-base" data-i18n="التخدير والإنعاش">التخدير والإنعاش</span><span class="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0"></span></span></div>
   </div>
 
   <!-- الحجز -->
@@ -106,20 +127,20 @@
     <div class="absolute inset-0 bg-gradient-to-b from-brand-50 via-[#f6faf9] to-white pointer-events-none"></div>
     <div class="relative max-w-6xl mx-auto px-4 py-16">
       <div class="text-center mb-10 rv">
-        <div class="text-brand-700 font-bold text-sm mb-1">حجز المواعيد</div>
-        <h2 class="text-3xl sm:text-4xl font-black">احجز موعدك في <span class="text-brand-700">أربع خطوات</span></h2>
-        <p class="text-slate-500 mt-2.5">اختر الطبيب والوقت المناسب، وسنؤكد لك الحجز من الاستقبال.</p>
+        <div class="text-brand-700 font-bold text-sm mb-1" data-i18n="حجز المواعيد">حجز المواعيد</div>
+        <h2 class="text-3xl sm:text-4xl font-black"><span data-i18n="احجز موعدك في">احجز موعدك في</span> <span class="text-brand-700" data-i18n="أربع خطوات">أربع خطوات</span></h2>
+        <p class="text-slate-500 mt-2.5" data-i18n="اختر الطبيب والوقت المناسب، وسنؤكد لك الحجز من الاستقبال.">اختر الطبيب والوقت المناسب، وسنؤكد لك الحجز من الاستقبال.</p>
       </div>
       <div id="booking-root" class="rv"></div>
 
       <!-- تتبع الحجز -->
       <div class="rv mt-10 bg-white/90 backdrop-blur border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-[0_18px_40px_-24px_rgba(15,118,110,0.35)]">
-        <div class="flex items-center gap-2 font-extrabold mb-1"><i data-lucide="search" class="w-5 h-5 text-brand-700"></i> تتبّع حجزك</div>
-        <p class="text-sm text-slate-500 mb-4">أدخل رقم المرجع ورقم هاتفك لمعرفة حالة موعدك.</p>
+        <div class="flex items-center gap-2 font-extrabold mb-1"><i data-lucide="search" class="w-5 h-5 text-brand-700"></i> <span data-i18n="تتبّع حجزك">تتبّع حجزك</span></div>
+        <p class="text-sm text-slate-500 mb-4" data-i18n="أدخل رقم المرجع ورقم هاتفك لمعرفة حالة موعدك.">أدخل رقم المرجع ورقم هاتفك لمعرفة حالة موعدك.</p>
         <form id="lookup-form" class="grid sm:grid-cols-[1fr_1fr_auto] gap-3">
-          <input id="lk-ref" class="field" dir="ltr" placeholder="CE-XXXXXX" autocomplete="off" aria-label="رقم المرجع" style="text-align:right">
-          <input id="lk-phone" class="field" dir="ltr" inputmode="tel" placeholder="رقم الهاتف" aria-label="رقم الهاتف" style="text-align:right">
-          <button class="bg-slate-900 hover:bg-slate-700 text-white font-bold rounded-xl px-6 py-3 transition-colors">بحث</button>
+          <input id="lk-ref" class="field" dir="ltr" placeholder="CE-XXXXXX" autocomplete="off" aria-label="رقم المرجع" data-i18n-aria="رقم المرجع" style="text-align:right">
+          <input id="lk-phone" class="field" dir="ltr" inputmode="tel" placeholder="رقم الهاتف" data-i18n-ph="رقم الهاتف" aria-label="رقم الهاتف" data-i18n-aria="رقم الهاتف" style="text-align:right">
+          <button class="bg-slate-900 hover:bg-slate-700 text-white font-bold rounded-xl px-6 py-3 transition-colors" data-i18n="بحث">بحث</button>
         </form>
         <div id="lookup-result" class="mt-4"></div>
       </div>
@@ -130,30 +151,72 @@
   <section id="services" class="bg-white border-y border-slate-200">
     <div class="max-w-6xl mx-auto px-4 py-16">
       <div class="text-center mb-10 rv">
-        <div class="text-brand-700 font-bold text-sm mb-1">خدماتنا</div>
-        <h2 class="text-3xl sm:text-4xl font-black">خدمات طبية شاملة تحت سقف واحد</h2>
+        <div class="text-brand-700 font-bold text-sm mb-1" data-i18n="خدماتنا">خدماتنا</div>
+        <h2 class="text-3xl sm:text-4xl font-black" data-i18n="خدمات المنصة">خدمات المنصة</h2>
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rv lift border border-slate-200 rounded-3xl p-6">
-          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="stethoscope" class="w-6 h-6"></i></div>
-          <h3 class="font-extrabold mb-1">فحص عام</h3>
-          <p class="text-sm text-slate-500 leading-relaxed">كشف شامل وتقييم للحالة الصحية مع توجيه طبي واضح ووصفة مناسبة.</p>
+          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="calendar-plus" class="w-6 h-6"></i></div>
+          <h3 class="font-extrabold mb-1" data-i18n="حجز موعد في دقائق">حجز موعد في دقائق</h3>
+          <p class="text-sm text-slate-500 leading-relaxed" data-i18n="أربع خطوات بسيطة، بلا حساب إجباري وبلا طوابير.">أربع خطوات بسيطة، بلا حساب إجباري وبلا طوابير.</p>
         </div>
         <div class="rv rv-d1 lift border border-slate-200 rounded-3xl p-6">
-          <div class="icon-tile-gold w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="heart-pulse" class="w-6 h-6"></i></div>
-          <h3 class="font-extrabold mb-1">متابعة الأمراض المزمنة</h3>
-          <p class="text-sm text-slate-500 leading-relaxed">متابعة دورية للسكري وضغط الدم والقلب بخطة علاجية مستمرة.</p>
+          <div class="icon-tile-gold w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="qr-code" class="w-6 h-6"></i></div>
+          <h3 class="font-extrabold mb-1" data-i18n="تتبع ورمز QR">تتبع ورمز QR</h3>
+          <p class="text-sm text-slate-500 leading-relaxed" data-i18n="رقم مرجعي ورمز QR تُظهره عند الاستقبال، بلا انتظار.">رقم مرجعي ورمز QR تُظهره عند الاستقبال، بلا انتظار.</p>
         </div>
         <div class="rv rv-d2 lift border border-slate-200 rounded-3xl p-6">
-          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="flask-conical" class="w-6 h-6"></i></div>
-          <h3 class="font-extrabold mb-1">تحاليل وفحوصات</h3>
-          <p class="text-sm text-slate-500 leading-relaxed">تحاليل دم وفحوصات تشخيصية دقيقة مع نتائج سريعة تُسلَّم للطبيب.</p>
+          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="message-circle" class="w-6 h-6"></i></div>
+          <h3 class="font-extrabold mb-1" data-i18n="تواصل عبر واتساب">تواصل عبر واتساب</h3>
+          <p class="text-sm text-slate-500 leading-relaxed" data-i18n="راسل عيادتك مباشرة من صفحة حجزك.">راسل عيادتك مباشرة من صفحة حجزك.</p>
         </div>
         <div class="rv rv-d3 lift border border-slate-200 rounded-3xl p-6">
-          <div class="icon-tile-gold w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="syringe" class="w-6 h-6"></i></div>
-          <h3 class="font-extrabold mb-1">تلقيح ووقاية</h3>
-          <p class="text-sm text-slate-500 leading-relaxed">لقاحات للأطفال والكبار وبرامج وقاية للحفاظ على صحتك وصحة عائلتك.</p>
+          <div class="icon-tile-gold w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="bike" class="w-6 h-6"></i></div>
+          <h3 class="font-extrabold mb-1" data-i18n="توصيل حتى باب الدار">توصيل حتى باب الدار</h3>
+          <p class="text-sm text-slate-500 leading-relaxed" data-i18n="تحاليلك ودواؤك (بالوصفة وبطاقة الشفاء) ومواد شبه طبية، تصلك لباب الدار.">تحاليلك ودواؤك (بالوصفة وبطاقة الشفاء) ومواد شبه طبية، تصلك لباب الدار.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- خدمة التوصيل بالدراجة النارية -->
+  <section id="delivery" class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-white via-brand-50/60 to-white pointer-events-none"></div>
+    <div class="relative max-w-6xl mx-auto px-4 py-16">
+      <div class="text-center mb-10 rv">
+        <div class="text-brand-700 font-bold text-sm mb-1" data-i18n="خدمة جديدة">خدمة جديدة</div>
+        <h2 class="text-3xl sm:text-4xl font-black" data-i18n="خدمة التوصيل بالدراجة النارية">خدمة التوصيل بالدراجة النارية</h2>
+        <p class="text-slate-500 mt-2.5" data-i18n="اطلب من هاتفك: نجلب لك نتائج تحاليلك أو دواءك أو مواد العناية إلى باب دارك — والدفع عند الاستلام.">اطلب من هاتفك: نجلب لك نتائج تحاليلك أو دواءك أو مواد العناية إلى باب دارك — والدفع عند الاستلام.</p>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-4 mb-10">
+        <div class="rv lift bg-white border border-slate-200 rounded-3xl p-6">
+          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="flask-conical" class="w-6 h-6"></i></div>
+          <h3 class="font-extrabold mb-1" data-i18n="جيبلي تحاليلي">جيبلي تحاليلي</h3>
+          <p class="text-sm text-slate-500 leading-relaxed" data-i18n="نستلم نتائج تحاليلك من المخبر ونسلّمها لك كما هي، مغلقة ومحفوظة.">نستلم نتائج تحاليلك من المخبر ونسلّمها لك كما هي، مغلقة ومحفوظة.</p>
+        </div>
+        <div class="rv rv-d1 lift bg-white border border-slate-200 rounded-3xl p-6">
+          <div class="icon-tile-gold w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="pill" class="w-6 h-6"></i></div>
+          <h3 class="font-extrabold mb-1" data-i18n="دوائي من الصيدلية">دوائي من الصيدلية</h3>
+          <p class="text-sm text-slate-500 leading-relaxed" data-i18n="جهّز وصفتك وبطاقة الشفاء — يمرّ عامل التوصيل يأخذهما، يشتري دواءك من الصيدلية، ويوصّله لك ويرجع لك البطاقة.">جهّز وصفتك وبطاقة الشفاء — يمرّ عامل التوصيل يأخذهما، يشتري دواءك من الصيدلية، ويوصّله لك ويرجع لك البطاقة.</p>
+        </div>
+        <div class="rv rv-d2 lift bg-white border border-slate-200 rounded-3xl p-6">
+          <div class="icon-tile w-12 h-12 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="sparkles" class="w-6 h-6"></i></div>
+          <h3 class="font-extrabold mb-1" data-i18n="مواد شبه طبية وعناية">مواد شبه طبية وعناية</h3>
+          <p class="text-sm text-slate-500 leading-relaxed" data-i18n="منتجات تجميل البشرة والعناية والطفل والمكملات الغذائية — من الصيدلية أو المحل إلى بيتك.">منتجات تجميل البشرة والعناية والطفل والمكملات الغذائية — من الصيدلية أو المحل إلى بيتك.</p>
+        </div>
+      </div>
+      <div id="delivery-root" class="rv"></div>
+
+      <!-- تتبع طلب التوصيل -->
+      <div class="rv mt-10 bg-white/90 backdrop-blur border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-[0_18px_40px_-24px_rgba(15,118,110,0.35)]">
+        <div class="flex items-center gap-2 font-extrabold mb-1"><i data-lucide="package-search" class="w-5 h-5 text-brand-700"></i> <span data-i18n="تتبّع طلب التوصيل">تتبّع طلب التوصيل</span></div>
+        <p class="text-sm text-slate-500 mb-4" data-i18n="أدخل رقم الطلب ورقم هاتفك لمعرفة أين وصل طلبك.">أدخل رقم الطلب ورقم هاتفك لمعرفة أين وصل طلبك.</p>
+        <form id="dlk-form" class="grid sm:grid-cols-[1fr_1fr_auto] gap-3">
+          <input id="dlk-code" class="field" dir="ltr" placeholder="DL-XXXXXX" autocomplete="off" aria-label="رقم الطلب" data-i18n-aria="رقم الطلب" style="text-align:right">
+          <input id="dlk-phone" class="field" dir="ltr" inputmode="tel" placeholder="رقم الهاتف" data-i18n-ph="رقم الهاتف" aria-label="رقم الهاتف" data-i18n-aria="رقم الهاتف" style="text-align:right">
+          <button class="bg-slate-900 hover:bg-slate-700 text-white font-bold rounded-xl px-6 py-3 transition-colors" data-i18n="بحث">بحث</button>
+        </form>
+        <div id="dlk-result" class="mt-4"></div>
       </div>
     </div>
   </section>
@@ -161,8 +224,8 @@
   <!-- الأطباء -->
   <section id="doctors" class="max-w-6xl mx-auto px-4 py-16">
     <div class="text-center mb-10 rv">
-      <div class="text-brand-700 font-bold text-sm mb-1">فريقنا الطبي</div>
-      <h2 class="text-3xl sm:text-4xl font-black">أطباء في كل الاختصاصات</h2>
+      <div class="text-brand-700 font-bold text-sm mb-1" data-i18n="فريقنا الطبي">فريقنا الطبي</div>
+      <h2 class="text-3xl sm:text-4xl font-black" data-i18n="أطباء في كل الاختصاصات">أطباء في كل الاختصاصات</h2>
     </div>
     <div id="doctors-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
   </section>
@@ -173,10 +236,10 @@
       <div class="aurora aurora-b" style="opacity:.35"></div>
       <div class="relative flex flex-col md:flex-row md:items-center gap-6 justify-between">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-black">عندك عيادة؟ انضم إلى المنصة الوطنية</h2>
-          <p class="text-white/85 mt-2 max-w-lg leading-relaxed">صفحة خاصة بعيادتك، حجوزات منظمة، ولوحة قيادة لكل دور — في أي ولاية كنت. ابدأ بتجربة مجانية.</p>
+          <h2 class="text-2xl sm:text-3xl font-black" data-i18n="عندك عيادة؟ انضم إلى المنصة الوطنية">عندك عيادة؟ انضم إلى المنصة الوطنية</h2>
+          <p class="text-white/85 mt-2 max-w-lg leading-relaxed" data-i18n="صفحة خاصة بعيادتك، حجوزات منظمة، ولوحة قيادة لكل دور — في أي ولاية كنت. ابدأ بتجربة مجانية.">صفحة خاصة بعيادتك، حجوزات منظمة، ولوحة قيادة لكل دور — في أي ولاية كنت. ابدأ بتجربة مجانية.</p>
         </div>
-        <a href="#/join" class="btn-shine shrink-0 inline-flex items-center gap-2 bg-white text-brand-800 hover:bg-brand-50 font-extrabold px-7 py-4 rounded-2xl transition-colors"><i data-lucide="building-2" class="w-5 h-5"></i> اطلب الانضمام</a>
+        <a href="#/join" class="btn-shine shrink-0 inline-flex items-center gap-2 bg-white text-brand-800 hover:bg-brand-50 font-extrabold px-7 py-4 rounded-2xl transition-colors"><i data-lucide="building-2" class="w-5 h-5"></i> <span data-i18n="اطلب الانضمام">اطلب الانضمام</span></a>
       </div>
     </div>
   </section>
@@ -186,28 +249,29 @@
     <div class="aurora aurora-a" style="opacity:.25"></div>
     <div class="relative max-w-6xl mx-auto px-4 py-12 grid md:grid-cols-3 gap-8">
       <div>
-        <div class="flex items-center gap-2 font-extrabold text-lg mb-3"><i data-lucide="clock" class="w-5 h-5"></i> ساعات العمل</div>
+        <div class="flex items-center gap-2 font-extrabold text-lg mb-3"><i data-lucide="clock" class="w-5 h-5"></i> <span data-i18n="ساعات العمل">ساعات العمل</span></div>
         <ul class="space-y-2 text-white/90 text-sm font-medium">
-          <li class="flex justify-between border-b border-white/15 pb-2"><span>السبت – الخميس</span><span dir="ltr">08:00 – 17:00</span></li>
-          <li class="flex justify-between"><span>الجمعة</span><span class="text-rose-300 font-bold">مغلق</span></li>
+          <li class="flex justify-between border-b border-white/15 pb-2"><span data-i18n="السبت – الخميس">السبت – الخميس</span><span dir="ltr">08:00 – 17:00</span></li>
+          <li class="flex justify-between"><span data-i18n="الجمعة">الجمعة</span><span class="text-rose-300 font-bold" data-i18n="مغلق">مغلق</span></li>
         </ul>
       </div>
       <div>
-        <div class="flex items-center gap-2 font-extrabold text-lg mb-3"><i data-lucide="map-pin" class="w-5 h-5"></i> الموقع</div>
-        <p class="text-white/90 text-sm leading-relaxed">عيادة الشفاء، مدينة سطيف، ولاية سطيف، الجزائر.</p>
+        <div class="flex items-center gap-2 font-extrabold text-lg mb-3"><i data-lucide="map-pin" class="w-5 h-5"></i> <span data-i18n="الموقع">الموقع</span></div>
+        <p class="text-white/90 text-sm leading-relaxed" data-i18n="دقّة، مدينة سطيف، ولاية سطيف، الجزائر.">دقّة، مدينة سطيف، ولاية سطيف، الجزائر.</p>
       </div>
       <div>
-        <div class="flex items-center gap-2 font-extrabold text-lg mb-3"><i data-lucide="info" class="w-5 h-5"></i> قبل زيارتك</div>
-        <p class="text-white/90 text-sm leading-relaxed">يُرجى الحضور قبل موعدك بعشر دقائق وإحضار بطاقة الشفاء وأي تحاليل سابقة.</p>
+        <div class="flex items-center gap-2 font-extrabold text-lg mb-3"><i data-lucide="info" class="w-5 h-5"></i> <span data-i18n="قبل زيارتك">قبل زيارتك</span></div>
+        <p class="text-white/90 text-sm leading-relaxed" data-i18n="يُرجى الحضور قبل موعدك بعشر دقائق وإحضار بطاقة الشفاء وأي تحاليل سابقة.">يُرجى الحضور قبل موعدك بعشر دقائق وإحضار بطاقة الشفاء وأي تحاليل سابقة.</p>
       </div>
     </div>
     <div class="relative border-t border-white/15 py-4 text-center text-xs text-white/70">
       <div class="flex items-center justify-center gap-5 flex-wrap mb-2 text-[13px] font-bold text-white/85">
-        <a href="#/privacy" class="hover:text-white hover:underline">سياسة الخصوصية</a>
-        <a href="#/terms" class="hover:text-white hover:underline">شروط الاستخدام</a>
-        <a href="#/join" class="hover:text-white hover:underline">للعيادات — انضم إلى المنصة</a>
+        <a href="#/privacy" class="hover:text-white hover:underline" data-i18n="سياسة الخصوصية">سياسة الخصوصية</a>
+        <a href="#/terms" class="hover:text-white hover:underline" data-i18n="شروط الاستخدام">شروط الاستخدام</a>
+        <a href="#/join" class="hover:text-white hover:underline" data-i18n="للعيادات — انضم إلى المنصة">للعيادات — انضم إلى المنصة</a>
+        <a href="#/auth" class="text-white/50 hover:text-white/80 hover:underline font-semibold" data-i18n="دخول الطاقم">دخول الطاقم</a>
       </div>
-      © عيادة الشفاء — سطيف · منصة حجز مواعيد العيادات لكل ولايات الجزائر. جميع الحقوق محفوظة.
+      <span data-i18n="© دقّة — سطيف · منصة حجز مواعيد العيادات لكل ولايات الجزائر. جميع الحقوق محفوظة.">© دقّة — سطيف · منصة حجز مواعيد العيادات لكل ولايات الجزائر. جميع الحقوق محفوظة.</span>
     </div>
   </section>
 </div>
@@ -216,6 +280,8 @@
 <main id="view-reception" class="hidden max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"></main>
 <!-- ================= الطبيب ================= -->
 <main id="view-doctor" class="hidden max-w-4xl mx-auto px-4 py-8 min-h-[70vh]"></main>
+<!-- ================= عامل التوصيل ================= -->
+<main id="view-courier" class="hidden max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"></main>
 <!-- ================= الدخول / التسجيل ================= -->
 <main id="view-auth" class="hidden max-w-6xl mx-auto px-4 py-8 min-h-[70vh]"></main>
 <!-- ================= حساب المريض ================= -->
@@ -235,21 +301,22 @@
 <!-- الموسيقى -->
 <div id="music-box" class="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2">
   <div id="music-panel" class="hidden bg-white border border-slate-200 rounded-2xl p-4 w-60">
-    <div class="flex items-center justify-between text-sm font-bold mb-3"><span class="flex items-center gap-1.5"><i data-lucide="volume-2" class="w-4 h-4 text-brand-700"></i> مستوى الصوت</span><span id="music-volume-val" class="text-slate-500" dir="ltr">40%</span></div>
-    <input id="music-volume" type="range" min="0" max="100" value="40" class="w-full" aria-label="مستوى الصوت">
+    <div class="flex items-center justify-between text-sm font-bold mb-3"><span class="flex items-center gap-1.5"><i data-lucide="volume-2" class="w-4 h-4 text-brand-700"></i> <span data-i18n="مستوى الصوت">مستوى الصوت</span></span><span id="music-volume-val" class="text-slate-500" dir="ltr">40%</span></div>
+    <input id="music-volume" type="range" min="0" max="100" value="40" class="w-full" aria-label="مستوى الصوت" data-i18n-aria="مستوى الصوت">
   </div>
   <div class="flex items-center gap-1.5">
     <button id="music-btn" aria-pressed="false" class="bg-white text-slate-700 border border-slate-300 hover:border-brand-600 rounded-full pl-4 pr-3 h-11 flex items-center gap-2 text-sm font-bold transition-colors">
       <i id="music-icon" data-lucide="music" class="w-4 h-4"></i>
       <span id="music-eq" class="eq hidden flex items-end gap-[2px] h-4 w-4 justify-center"><span></span><span></span><span></span></span>
-      موسيقى هادئة
+      <span data-i18n="موسيقى هادئة">موسيقى هادئة</span>
     </button>
-    <button id="music-vol-btn" class="bg-white text-slate-700 border border-slate-300 hover:border-brand-600 rounded-full w-11 h-11 flex items-center justify-center" aria-label="التحكم في الصوت"><i data-lucide="sliders-horizontal" class="w-4 h-4 pointer-events-none"></i></button>
+    <button id="music-vol-btn" class="bg-white text-slate-700 border border-slate-300 hover:border-brand-600 rounded-full w-11 h-11 flex items-center justify-center" aria-label="التحكم في الصوت" data-i18n-aria="التحكم في الصوت"><i data-lucide="sliders-horizontal" class="w-4 h-4 pointer-events-none"></i></button>
   </div>
 </div>
 
 <div id="toasts" class="fixed top-20 inset-x-0 z-[60] flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
 
+<script src="js/qrcode.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
