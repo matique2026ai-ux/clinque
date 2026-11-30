@@ -85,7 +85,7 @@ function render() {
 
   const doc = state.doctor ? doctorById(state.doctor) : null;
   const ready = state.doctor && state.date && state.time;
-  const summary = `<aside class="lg:sticky lg:top-24 bg-white border border-slate-200 rounded-2xl p-5">
+  const summary = `<aside class="min-w-0 lg:sticky lg:top-24 bg-white border border-slate-200 rounded-3xl p-5 shadow-[0_14px_34px_-24px_rgba(15,118,110,0.35)]">
     <div class="font-extrabold mb-4 flex items-center gap-2"><i data-lucide="clipboard-list" class="w-5 h-5 text-brand-700"></i> ملخص الحجز</div>
     <dl class="space-y-3 text-sm">
       <div class="flex justify-between gap-3"><dt class="text-slate-500">الطبيب</dt><dd class="font-bold text-left">${doc ? doc.name : '—'}</dd></div>
@@ -101,8 +101,8 @@ function render() {
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">${ready ? 'سيصلك رقم مرجعي بعد الإرسال، ويؤكد الاستقبال موعدك.' : 'أكمل الخطوات لتفعيل الحجز.'}</p>
   </aside>`;
 
-  root.innerHTML = `<div class="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
-    <div class="space-y-5">
+  root.innerHTML = `<div class="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
+    <div class="space-y-5 min-w-0">
       ${section(1, 'اختر الطبيب', doctorHtml, !!state.doctor)}
       ${section(2, 'اختر اليوم', dateHtml, !!state.date)}
       ${section(3, 'اختر الوقت', timeHtml, !!state.time)}
