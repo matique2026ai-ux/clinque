@@ -48,10 +48,14 @@ export async function registerUser({ name, phone, password, role, doctorId }) {
   return pub(row);
 }
 
-export async function loginUser(phone, password) {
+export async function loginUser(phone, password, expectRole) {
   const user = await findUser(phone);
   if (!user) throw new Error('لا يوجد حساب بهذا الرقم');
   if ((await sha(user.salt + password)) !== user.hash) throw new Error('كلمة السر غير صحيحة');
+  if (expectRole && user.role !== expectRole) {
+    const names = { patient: 'مريض', reception: 'طاقم الاستقبال', doctor: 'طبيب', admin: 'مدير العيادة' };
+    throw new Error(`هذا الحساب مسجَّل كـ«${names[user.role] || user.role}» — اختر نوع حسابك الصحيح`);
+  }
   const me = pub(user);
   sessionStorage.setItem(SESSION_KEY, JSON.stringify({ phone: me.phone, role: me.role, at: Date.now() }));
   localStorage.setItem(ME_KEY, JSON.stringify(me));

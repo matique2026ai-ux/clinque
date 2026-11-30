@@ -23,6 +23,8 @@ export function mountAuth(el, mode = 'login') {
     <form id="auth-f" class="space-y-3 mt-6">
       <label class="block"><span class="block text-sm font-bold mb-1.5">رقم الهاتف</span><input id="a-phone" class="field" dir="ltr" style="text-align:right" inputmode="tel" autocomplete="tel" placeholder="05 50 12 34 56"></label>
       <label class="block"><span class="block text-sm font-bold mb-1.5">كلمة السر</span><input id="a-pass" type="password" class="field" autocomplete="current-password" placeholder="••••••••"></label>
+      <label class="block"><span class="block text-sm font-bold mb-1.5">نوع الحساب</span>
+        <select id="a-login-role" class="field">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select></label>
       <div id="a-err" class="text-sm font-semibold text-rose-700 hidden"></div>
       <button class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl py-3 transition-colors">دخول</button>
       <p class="text-xs text-slate-500 text-center leading-relaxed">طاقم العيادة (الاستقبال والأطباء) يدخل أيضًا من هنا وينتقل إلى لوحته مباشرة.</p>
@@ -57,7 +59,7 @@ export function mountAuth(el, mode = 'login') {
     if (!validPhone(phone)) return fail('رقم الهاتف غير صالح');
     try {
       if (mode === 'login') {
-        const user = await loginUser(phone, pass);
+        const user = await loginUser(phone, pass, el.querySelector('#a-login-role').value);
         toast('مرحبًا ' + user.name, 'ok');
         location.hash = ROLES[user.role].home;
       } else {
