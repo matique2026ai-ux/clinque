@@ -1,5 +1,5 @@
 import { api, DOCTORS, fmtDate, esc, badge, refreshIcons, toast } from './util.js';
-import { ROLES, registerUser, loginUser, currentUser, logoutUser, allUsers, deleteUser, validPhone, normPhone, myRefs, removeMyRef } from './auth.js';
+import { ROLES, registerUser, loginUser, currentUser, logoutUser, fetchUsers, deleteUser, validPhone, normPhone, myRefs, removeMyRef } from './auth.js';
 
 const SETTINGS_KEY = 'echifa_settings';
 export const clinicSettings = () => {
@@ -116,7 +116,14 @@ async function loadMyBookings(el, u) {
 export function mountAdmin(el) {
   const u = currentUser();
   if (!u || u.role !== 'admin') { location.hash = '#/auth'; return; }
-  const users = allUsers();
+  el.innerHTML = `<div class="p-10 text-center text-slate-500 text-sm">جارٍ تحميل لوحة المدير…</div>`;
+  loadAdmin(el, u);
+}
+
+async function loadAdmin(el, u) {
+  let users = [];
+  try { users = await fetchUsers(); } catch (e) { toast('تعذّر تحميل المستخدمين', 'err'); }
+  if (!el.isConnected) return;
   const byRole = (r) => users.filter((x) => x.role === r).length;
   const s = clinicSettings();
   const openH = s.open || '08:00', closeH = s.close || '17:00';
@@ -165,8 +172,9 @@ export function mountAdmin(el) {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(st));
     toast('تم حفظ أوقات العمل', 'ok'); mountAdmin(el);
   };
-  el.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => {
+  el.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
     if (!confirm('حذف هذا المستخدم نهائيًا؟')) return;
-    deleteUser(b.dataset.del); toast('تم حذف المستخدم', 'ok'); mountAdmin(el);
+    try { await deleteUser(b.dataset.del); toast('تم حذف المستخدم', 'ok'); mountAdmin(el); }
+    catch (e) { toast('تعذّر الحذف', 'err'); }
   }));
 }

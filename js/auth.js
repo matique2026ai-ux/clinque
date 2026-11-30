@@ -1,9 +1,11 @@
-// طبقة المستخدمين — واجهة أمامية (تصميم) فقط.
-// الحسابات تُحفظ محليًا في متصفح الزائر ريثما يُربط الباك إند الخارجي الحقيقي لاحقًا.
+// طبقة المستخدمين — مربوطة بقاعدة بيانات Supabase الحقيقية (جدول app_users).
+// الجلسة والملف الشخصي يُخزَّنان محليًا بعد الدخول لتبقى القراءة فورية.
 // كلمات السر لا تُحفظ صريحة أبدًا: ملح + بصمة SHA-256.
 
-const USERS_KEY = 'echifa_users';
+import { sb } from './util.js';
+
 const SESSION_KEY = 'echifa_session';
+const ME_KEY = 'echifa_me';
 
 export const ROLES = {
   patient: { label: 'مريض', icon: 'user', home: '#/account' },
@@ -11,9 +13,6 @@ export const ROLES = {
   doctor: { label: 'طبيب', icon: 'stethoscope', home: '#/doctor' },
   admin: { label: 'مدير العيادة', icon: 'shield-check', home: '#/admin' },
 };
-
-const load = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; } catch (e) { return []; } };
-const save = (u) => localStorage.setItem(USERS_KEY, JSON.stringify(u));
 
 export function normPhone(p) {
   let d = String(p || '').replace(/[^\d+]/g, '');
@@ -28,37 +27,51 @@ async function sha(text) {
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export const allUsers = () => load();
-export const findUser = (phone) => load().find((u) => u.phone === normPhone(phone)) || null;
+const pub = (u) => ({ name: u.name, phone: u.phone, role: u.role, createdAt: u.created_at });
+
+export async function fetchUsers() {
+  const rows = await sb('app_users?select=name,phone,role,created_at&order=created_at.asc');
+  return rows.map(pub);
+}
+
+export async function findUser(phone) {
+  const rows = await sb('app_users?phone=eq.' + encodeURIComponent(normPhone(phone)) + '&select=name,phone,role,salt,hash,created_at');
+  return (rows && rows[0]) || null;
+}
 
 export async function registerUser({ name, phone, password, role }) {
   phone = normPhone(phone);
-  if (findUser(phone)) throw new Error('يوجد حساب بهذا الرقم، سجّل الدخول');
+  if (await findUser(phone)) throw new Error('يوجد حساب بهذا الرقم، سجّل الدخول');
   const salt = crypto.randomUUID();
-  const user = { name: name.trim(), phone, role, salt, hash: await sha(salt + password), createdAt: Date.now() };
-  const users = load(); users.push(user); save(users);
-  return user;
+  const row = { name: name.trim(), phone, role, salt, hash: await sha(salt + password), created_at: Date.now() };
+  await sb('app_users', { method: 'POST', body: row });
+  return pub(row);
 }
 
 export async function loginUser(phone, password) {
-  const user = findUser(phone);
+  const user = await findUser(phone);
   if (!user) throw new Error('لا يوجد حساب بهذا الرقم');
   if ((await sha(user.salt + password)) !== user.hash) throw new Error('كلمة السر غير صحيحة');
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ phone: user.phone, role: user.role, at: Date.now() }));
-  return user;
+  const me = pub(user);
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ phone: me.phone, role: me.role, at: Date.now() }));
+  localStorage.setItem(ME_KEY, JSON.stringify(me));
+  return me;
 }
 
 export function currentUser() {
   try {
     const s = JSON.parse(sessionStorage.getItem(SESSION_KEY));
     if (!s) return null;
-    return findUser(s.phone);
+    const me = JSON.parse(localStorage.getItem(ME_KEY));
+    return me && me.phone === s.phone ? me : null;
   } catch (e) { return null; }
 }
 
-export function logoutUser() { sessionStorage.removeItem(SESSION_KEY); }
+export function logoutUser() { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(ME_KEY); }
 
-export function deleteUser(phone) { save(load().filter((u) => u.phone !== normPhone(phone))); }
+export async function deleteUser(phone) {
+  await sb('app_users?phone=eq.' + encodeURIComponent(normPhone(phone)), { method: 'DELETE' });
+}
 
 // مراجع حجوزات المريض (تُربط بحسابه عند الحجز وهو مسجّل)
 const refsKey = (phone) => 'echifa_myrefs_' + phone;
