@@ -12,6 +12,7 @@ export const ROLES = {
   reception: { label: 'الاستقبال', icon: 'concierge-bell', home: '#/reception' },
   doctor: { label: 'طبيب', icon: 'stethoscope', home: '#/doctor' },
   admin: { label: 'مدير العيادة', icon: 'shield-check', home: '#/admin' },
+  platform: { label: 'مدير المنصة', icon: 'crown', home: '#/owner' },
 };
 
 export function normPhone(p) {
@@ -41,6 +42,7 @@ export async function findUser(phone) {
 
 export async function registerUser({ name, phone, password, role, doctorId }) {
   phone = normPhone(phone);
+  if (role === 'platform') throw new Error('هذا النوع من الحسابات لا يُنشأ من هنا');
   if (await findUser(phone)) throw new Error('يوجد حساب بهذا الرقم، سجّل الدخول');
   const salt = crypto.randomUUID();
   const row = { name: name.trim(), phone, role, doctor_id: role === 'doctor' ? (doctorId || null) : null, salt, hash: await sha(salt + password), created_at: Date.now() };
@@ -52,8 +54,8 @@ export async function loginUser(phone, password, expectRole) {
   const user = await findUser(phone);
   if (!user) throw new Error('لا يوجد حساب بهذا الرقم');
   if ((await sha(user.salt + password)) !== user.hash) throw new Error('كلمة السر غير صحيحة');
-  if (expectRole && user.role !== expectRole) {
-    const names = { patient: 'مريض', reception: 'طاقم الاستقبال', doctor: 'طبيب', admin: 'مدير العيادة' };
+  if (expectRole && user.role !== expectRole && user.role !== 'platform') {
+    const names = { patient: 'مريض', reception: 'طاقم الاستقبال', doctor: 'طبيب', admin: 'مدير العيادة', platform: 'مدير المنصة' };
     throw new Error(`هذا الحساب مسجَّل كـ«${names[user.role] || user.role}» — اختر نوع حسابك الصحيح`);
   }
   const me = pub(user);

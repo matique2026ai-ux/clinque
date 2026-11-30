@@ -24,7 +24,7 @@ export function mountAuth(el, mode = 'login') {
       <label class="block"><span class="block text-sm font-bold mb-1.5">رقم الهاتف</span><input id="a-phone" class="field" dir="ltr" style="text-align:right" inputmode="tel" autocomplete="tel" placeholder="05 50 12 34 56"></label>
       <label class="block"><span class="block text-sm font-bold mb-1.5">كلمة السر</span><input id="a-pass" type="password" class="field" autocomplete="current-password" placeholder="••••••••"></label>
       <label class="block"><span class="block text-sm font-bold mb-1.5">نوع الحساب</span>
-        <select id="a-login-role" class="field">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select></label>
+        <select id="a-login-role" class="field">${Object.entries(ROLES).filter(([k]) => k !== 'platform').map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select></label>
       <div id="a-err" class="text-sm font-semibold text-rose-700 hidden"></div>
       <button class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl py-3 transition-colors">دخول</button>
       <p class="text-xs text-slate-500 text-center leading-relaxed">طاقم العيادة (الاستقبال والأطباء) يدخل أيضًا من هنا وينتقل إلى لوحته مباشرة.</p>
@@ -34,7 +34,7 @@ export function mountAuth(el, mode = 'login') {
       <label class="block"><span class="block text-sm font-bold mb-1.5">رقم الهاتف</span><input id="a-phone" class="field" dir="ltr" style="text-align:right" inputmode="tel" autocomplete="tel" placeholder="05 50 12 34 56"></label>
       <label class="block"><span class="block text-sm font-bold mb-1.5">كلمة السر</span><input id="a-pass" type="password" class="field" autocomplete="new-password" placeholder="6 أحرف على الأقل"></label>
       <label class="block"><span class="block text-sm font-bold mb-1.5">نوع الحساب</span>
-        <select id="a-role" class="field">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select></label>
+        <select id="a-role" class="field">${Object.entries(ROLES).filter(([k]) => k !== 'platform').map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select></label>
       <label id="a-doc-wrap" class="block hidden"><span class="block text-sm font-bold mb-1.5">أنت أي طبيب؟</span>
         <select id="a-doctor" class="field">${ALL_DOCTORS.map((d) => `<option value="${d.id}">${esc(d.name)} — ${esc(d.spec)}</option>`).join('')}</select></label>
       <div id="a-err" class="text-sm font-semibold text-rose-700 hidden"></div>
@@ -280,4 +280,55 @@ async function loadAdmin(el, u) {
     try { await deleteUser(b.dataset.del); toast('تم حذف المستخدم', 'ok'); mountAdmin(el); }
     catch (e) { toast('تعذّر الحذف', 'err'); }
   }));
+}
+
+// ================= لوحة مالك المنصة (مخفية — لا تظهر في أي قائمة) =================
+export function mountOwner(el) {
+  const u = currentUser();
+  if (!u || u.role !== 'platform') { location.hash = '#/auth'; return; }
+  el.innerHTML = `<div class="p-10 text-center text-slate-500 text-sm">جارٍ تحميل لوحة المنصة…</div>`;
+  loadOwner(el, u);
+}
+
+async function loadOwner(el, u) {
+  let leads = [], users = [], bkCount = 0;
+  try { leads = await sb('clinic_leads?select=*&order=created_at.desc'); } catch (e) {}
+  try { users = await fetchUsers(); } catch (e) {}
+  try { const bk = await sb('bookings?select=ref'); bkCount = bk.length; } catch (e) {}
+  if (!el.isConnected) return;
+  const newLeads = leads.filter((l) => (l.status || 'new') === 'new').length;
+  const LEAD_ST = { new: ['جديد', 'border-amber-200 bg-amber-50 text-amber-700'], accepted: ['مقبول', 'border-emerald-200 bg-emerald-50 text-emerald-700'], rejected: ['مرفوض', 'border-slate-200 bg-slate-50 text-slate-500'] };
+  const dstr = (ms) => { try { return new Date(ms).toLocaleDateString('en-GB'); } catch (e) { return ''; } };
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div><h1 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="crown" class="w-6 h-6 text-brand-700"></i> لوحة مالك المنصة</h1>
+      <p class="text-sm text-slate-500 mt-0.5">${esc(u.name)} — هذه اللوحة لا تظهر لأي زائر؛ تصلها بدخولك العادي فقط</p></div>
+      <button id="own-logout" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-rose-600 border border-slate-200 rounded-lg px-3 py-2 bg-white"><i data-lucide="log-out" class="w-4 h-4"></i> خروج</button>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      ${[['inbox', 'طلبات انضمام جديدة', newLeads, 'text-amber-600 bg-amber-50'], ['building-2', 'كل طلبات العيادات', leads.length, 'text-brand-700 bg-brand-50'], ['users', 'كل المستخدمين', users.length, 'text-sky-600 bg-sky-50'], ['calendar-check', 'كل الحجوزات', bkCount, 'text-emerald-600 bg-emerald-50']].map(([icon, label, n, c]) => `
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3"><span class="w-11 h-11 rounded-xl flex items-center justify-center ${c}"><i data-lucide="${icon}" class="w-5 h-5"></i></span>
+      <div><div class="text-2xl font-extrabold leading-none">${n}</div><div class="text-xs font-semibold text-slate-500 mt-1">${label}</div></div></div>`).join('')}
+    </div>
+    <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden mb-5">
+      <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="building-2" class="w-5 h-5 text-brand-700"></i> طلبات انضمام العيادات</h2></div>
+      ${leads.length ? `<ul class="divide-y divide-slate-100">${leads.map((l) => { const st = LEAD_ST[l.status || 'new'] || LEAD_ST.new; return `<li class="px-5 py-3.5 flex items-center gap-3 flex-wrap">
+        <span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i data-lucide="building-2" class="w-5 h-5"></i></span>
+        <div class="flex-1 min-w-[180px]"><div class="font-bold text-sm">${esc(l.clinic)} — ${esc(l.wilaya)}</div><div class="text-xs text-slate-500">${esc(l.contact)} · <span dir="ltr">${esc(l.phone)}</span> · ${dstr(l.created_at)}</div></div>
+        <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${st[1]}">${st[0]}</span>
+        ${(l.status || 'new') === 'new' ? `<button data-lead-ok="${l.id}" class="text-xs font-bold text-emerald-700 hover:underline">قبول</button><button data-lead-no="${l.id}" class="text-xs font-bold text-rose-600 hover:underline">رفض</button>` : ''}</li>`; }).join('')}</ul>`
+      : '<div class="p-8 text-center text-slate-500 text-sm">لا توجد طلبات بعد — تصل من صفحة «للعيادات — انضم إلى المنصة».</div>'}
+    </section>
+    <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100"><h2 class="font-extrabold flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 text-brand-700"></i> مستخدمو المنصة حسب النوع</h2></div>
+      <div class="p-5 flex flex-wrap gap-2">${Object.entries(ROLES).map(([k, r]) => `<span class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-full px-3.5 py-1.5 text-sm font-bold">${r.label} <span class="text-brand-700">${users.filter((x) => x.role === k).length}</span></span>`).join('')}</div>
+    </section>`;
+  refreshIcons();
+  el.querySelector('#own-logout').onclick = () => { logoutUser(); toast('تم تسجيل الخروج', 'ok'); location.hash = '#/'; };
+  const setLead = async (id, status) => {
+    try { await sb('clinic_leads?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: { status } }); toast(status === 'accepted' ? 'تم قبول الطلب' : 'تم رفض الطلب', 'ok'); mountOwner(el); }
+    catch (e) { toast('تعذّر التحديث', 'err'); }
+  };
+  el.querySelectorAll('[data-lead-ok]').forEach((b) => (b.onclick = () => setLead(b.dataset.leadOk, 'accepted')));
+  el.querySelectorAll('[data-lead-no]').forEach((b) => (b.onclick = () => setLead(b.dataset.leadNo, 'rejected')));
 }
