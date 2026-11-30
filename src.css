@@ -23,7 +23,7 @@ img { max-width: 100%; }
 .aurora-a { width: 480px; height: 480px; background: #14b8a6; top: -140px; inset-inline-start: -120px; animation: drift 11s ease-in-out infinite alternate; }
 .aurora-b { width: 420px; height: 420px; background: #0ea5e9; bottom: -160px; inset-inline-end: -100px; animation: drift 13s ease-in-out infinite alternate-reverse; }
 @keyframes drift { from { transform: translate(0, 0) scale(1) } to { transform: translate(50px, 34px) scale(1.12) } }
-.grad-text { background: linear-gradient(92deg, #5eead4, #7dd3fc 55%, #a7f3d0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad-text { background: linear-gradient(92deg, #5eead4, #a7f3d0 35%, #e7ce8b 75%, #c9a227); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .glass { background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 @keyframes bounceDown { 0%, 100% { transform: translateY(0); opacity: .9 } 50% { transform: translateY(8px); opacity: .5 } }
 .scroll-hint { animation: bounceDown 1.8s ease-in-out infinite; }
@@ -38,7 +38,7 @@ img { max-width: 100%; }
 
 /* ---------- بطاقات ---------- */
 .lift { transition: transform .35s cubic-bezier(.22, .8, .3, 1), box-shadow .35s, border-color .35s; }
-.lift:hover { transform: translateY(-5px); box-shadow: 0 18px 38px -18px rgba(15, 118, 110, .35); border-color: #14b8a6; }
+.lift:hover { transform: translateY(-5px); box-shadow: 0 18px 38px -18px rgba(15, 118, 110, .35); border-color: rgba(201, 162, 39, .75); }
 .icon-tile { background: linear-gradient(135deg, #0f766e, #0ea5e9); color: #fff; box-shadow: 0 10px 22px -10px rgba(13, 148, 136, .55); }
 .ring-grad { background: linear-gradient(135deg, #14b8a6, #0ea5e9); padding: 2px; border-radius: 1.1rem; }
 .ring-grad > div { border-radius: 1rem; }
@@ -49,7 +49,26 @@ img { max-width: 100%; }
 .eq span:nth-child(2) { animation-delay: .2s } .eq span:nth-child(3) { animation-delay: .4s }
 input[type=range] { accent-color: #0f766e; }
 
+/* ---------- شريط الاختصاصات المتحرك ---------- */
+.marquee { overflow: hidden; direction: ltr; -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee 36s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- زجاج بحد ذهبي + نبض ذهبي ---------- */
+.glass-gold { border-color: rgba(201, 162, 39, .45); }
+@keyframes pulseGold { 0%, 100% { box-shadow: 0 0 0 0 rgba(201, 162, 39, .45); } 70% { box-shadow: 0 0 0 10px rgba(201, 162, 39, 0); } }
+.pulse-gold { animation: pulseGold 2.4s ease-out infinite; }
+
+/* ---------- بطاقات زجاجية عائمة ---------- */
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.floaty { animation: floaty 5.5s ease-in-out infinite; }
+.floaty-d { animation-delay: 1.8s; }
+
+/* ---------- بلاطة ذهبية ---------- */
+.icon-tile-gold { background: linear-gradient(135deg, #c9a227, #e7ce8b); color: #3f3205; box-shadow: 0 10px 22px -10px rgba(201, 162, 39, .55); }
+
 @media (prefers-reduced-motion: reduce) {
-  .slide.active, .aurora-a, .aurora-b, .scroll-hint, .eq span { animation: none; }
+  .slide.active, .aurora-a, .aurora-b, .scroll-hint, .eq span, .marquee-track, .floaty, .pulse-gold { animation: none; }
   .rv { opacity: 1; transform: none; transition: none; }
 }
